@@ -299,7 +299,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                                   ),
                                                   _HomeViewToggleButton(
                                                     icon: LucideIcons.mapPin,
-                                                    label: 'خريطة ٥٠٠م',
+                                                    label: 'الخريطة',
                                                     selected: effectiveMode ==
                                                         _HomeDiscoveryMode.map,
                                                     onTap: () => setState(
@@ -346,7 +346,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                               size: 15,
                                             ),
                                             label: const Text(
-                                              'بحث المعالم ٥٠٠م',
+                                              'الخريطة والـ GPS',
                                               style: TextStyle(fontSize: 12),
                                             ),
                                           ),

@@ -141,7 +141,7 @@ class _MainLayoutState extends State<MainLayout> {
                     children: [
                       ActionChip(
                         avatar: const Icon(LucideIcons.compass, size: 15, color: AppTheme.primaryColor),
-                        label: const Text('البحث الجغرافي ٥٠٠م'),
+                        label: const Text('استكشاف الخريطة والـ GPS'),
                         onPressed: () {
                           Navigator.of(ctx).pop();
                           Navigator.of(context).push(

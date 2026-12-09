@@ -250,6 +250,7 @@ class _RahalAppState extends State<RahalApp> {
             GlobalCupertinoLocalizations.delegate,
           ],
           theme: AppTheme.lightTheme,
+          themeMode: ThemeMode.light,
           onGenerateRoute: AppRouter.onGenerateRoute,
           home: const _AuthGate(),
         ),

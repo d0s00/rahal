@@ -739,7 +739,7 @@ class _AddPropertyScreenState extends State<AddPropertyScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     const Text(
-                      'الخطوة 2: الموقع الجغرافي والنطاق الآمن 500م',
+                      'الخطوة 2: الموقع الجغرافي على الخريطة',
                       style:
                           TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
                     ),
@@ -826,13 +826,17 @@ class _AddPropertyScreenState extends State<AddPropertyScreen> {
                           ),
                       ],
                     ),
-                    if (_selectedGov != null) ...[
+                    if (_selectedGov != null || _capturedLat != null) ...[
                       const SizedBox(height: 14),
                       SafeZoneMapWidget(
                         centerLat: _capturedLat ?? _selectedGov!.latitude,
                         centerLng: _capturedLng ?? _selectedGov!.longitude,
-                        zoneTitle:
-                            '${_selectedGov!.nameAr} • ${_cityController.text.trim().isNotEmpty ? _cityController.text.trim() : _selectedGov!.defaultCityAr}',
+                        userGpsLat: _capturedLat,
+                        userGpsLng: _capturedLng,
+                        showPrivacyCircle: false,
+                        zoneTitle: _selectedGov != null
+                            ? '${_selectedGov!.nameAr} • ${_cityController.text.trim().isNotEmpty ? _cityController.text.trim() : _selectedGov!.defaultCityAr}'
+                            : 'موقعك الفعلي الملتقط (GPS)',
                         onLocationPicked: (lat, lng) {
                           setState(() {
                             _capturedLat = lat;

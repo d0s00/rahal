@@ -446,18 +446,34 @@ class _WalletHubScreenState extends State<WalletHubScreen> {
             Wrap(
               spacing: 8,
               runSpacing: 8,
-              children: quickPresets
-                  .map(
-                    (preset) => ActionChip(
-                      label: Text('+$preset ج.م'),
-                      onPressed: () {
-                        setState(() {
-                          _depositAmountCtrl.text = preset.toString();
-                        });
-                      },
+              children: quickPresets.map((preset) {
+                final isSelected =
+                    _depositAmountCtrl.text.trim() == preset.toString();
+                return ChoiceChip(
+                  selected: isSelected,
+                  showCheckmark: false,
+                  backgroundColor: AppTheme.iceBackground,
+                  selectedColor: AppTheme.primaryColor,
+                  side: BorderSide(
+                    color: isSelected
+                        ? AppTheme.primaryColor
+                        : AppTheme.borderSkyStrong,
+                  ),
+                  label: Text(
+                    '+$preset ج.م',
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w800,
+                      color: isSelected ? Colors.white : AppTheme.primaryDark,
                     ),
-                  )
-                  .toList(),
+                  ),
+                  onSelected: (_) {
+                    setState(() {
+                      _depositAmountCtrl.text = preset.toString();
+                    });
+                  },
+                );
+              }).toList(),
             ),
           ],
           const SizedBox(height: 12),

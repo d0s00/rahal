@@ -85,9 +85,21 @@ class _LandmarkDiscoverySearchScreenState
       setState(() {
         _userGpsLat = loc.latitude;
         _userGpsLng = loc.longitude;
+        _selectedGovernorate = 'ALL';
         _selectedLandmarkId = 'ALL';
+        _sortBy = 'nearest';
         _isLocatingGps = false;
       });
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              'تم تحديد موقعك الفعلي (GPS ±${loc.accuracyMeters.toStringAsFixed(0)}م) — جاري عرض جميع الشقق مرتّبة من الأقرب إليك',
+            ),
+            backgroundColor: AppTheme.successColor,
+          ),
+        );
       await _executeSearch();
     } catch (e) {
       if (!mounted) return;
@@ -209,7 +221,7 @@ class _LandmarkDiscoverySearchScreenState
             sortBy: _sortBy,
             latitude: _userGpsLat ?? selectedLandmark?.latitude,
             longitude: _userGpsLng ?? selectedLandmark?.longitude,
-            radiusMeters: _userGpsLat != null ? 15000 : null,
+            radiusMeters: null,
             checkInDate: _filterByDates ? _formatDateApi(_checkInDate) : null,
             checkOutDate: _filterByDates ? _formatDateApi(_checkOutDate) : null,
           );
@@ -325,7 +337,7 @@ class _LandmarkDiscoverySearchScreenState
     return Scaffold(
       appBar: widget.showAppBar
           ? AppBar(
-              title: const Text('البحث الجغرافي بالمعالم ٥٠٠م'),
+              title: const Text('استكشاف الشقق والخريطة'),
               actions: [
                 IconButton(
                   tooltip: 'تحديث النتائج',
@@ -349,11 +361,11 @@ class _LandmarkDiscoverySearchScreenState
               padding: const EdgeInsets.all(16),
               children: [
                 RahalHeaderBanner(
-                  badgeText: 'البحث الجغرافي الذكي بنطاق ٥٠٠ متر',
+                  badgeText: 'استكشاف الشقق على الخريطة والـ GPS',
                   badgeIcon: LucideIcons.mapPin,
                   title: 'استكشف السكن العلاجي والطلابي في جميع محافظات مصر',
                   subtitle:
-                      'ابحث بالمحافظة أو المعلم الطبي والجامعي مع تحديد تواريخ الإقامة ونطاق الخصوصية ٥٠٠م قبل تأكيد الحجز.',
+                      'ابحث بالمحافظة أو المعلم أو عبر موقعك الحالي (GPS) وشاهد جميع الشقق المتاحة مباشرة على الخريطة.',
                   trailing: _buildViewModeToggle(canSplit, effectiveMode),
                 ),
                 const SizedBox(height: 16),
@@ -433,7 +445,7 @@ class _LandmarkDiscoverySearchScreenState
           buildChip(
             mode: _DiscoveryViewMode.map,
             icon: LucideIcons.mapPin,
-            label: 'رادار ٥٠٠م فقط',
+            label: 'الخريطة فقط',
           ),
         ],
       ),
@@ -1161,10 +1173,10 @@ class _LandmarkDiscoverySearchScreenState
         focused?.approxLongitude ??
         31.2357;
     final zoneTitle = _userGpsLat != null
-        ? 'نتائج حول موقعك الحالي (GPS)'
+        ? 'جميع الشقق على الخريطة (مرتّبة من الأقرب لموقعك GPS)'
         : (activeLandmark?.nameAr ??
             focused?.safeZoneName ??
-            'النطاق الآمن ٥٠٠ متر');
+            'جميع الشقق المتاحة على الخريطة (${_properties.length})');
 
     final pins = _properties
         .map(
@@ -1185,6 +1197,9 @@ class _LandmarkDiscoverySearchScreenState
         SafeZoneMapWidget(
           centerLat: centerLat,
           centerLng: centerLng,
+          userGpsLat: _userGpsLat,
+          userGpsLng: _userGpsLng,
+          showPrivacyCircle: false,
           zoneTitle: zoneTitle,
           pins: pins,
           height: 360,

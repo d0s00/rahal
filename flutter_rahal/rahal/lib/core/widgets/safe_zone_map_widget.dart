@@ -43,6 +43,9 @@ class SafeZoneMapWidget extends StatefulWidget {
   final double centerLng;
   final String zoneTitle;
   final bool isExactLocationUnlocked;
+  final bool showPrivacyCircle;
+  final double? userGpsLat;
+  final double? userGpsLng;
   final String? unlockedAddress;
   final List<SafeZoneMapPin> pins;
   final ValueChanged<SafeZoneMapPin>? onPinTap;
@@ -56,6 +59,9 @@ class SafeZoneMapWidget extends StatefulWidget {
     required this.centerLng,
     required this.zoneTitle,
     this.isExactLocationUnlocked = false,
+    this.showPrivacyCircle = false,
+    this.userGpsLat,
+    this.userGpsLng,
     this.unlockedAddress,
     this.pins = const [],
     this.onPinTap,
@@ -70,7 +76,7 @@ class SafeZoneMapWidget extends StatefulWidget {
 
 class _SafeZoneMapWidgetState extends State<SafeZoneMapWidget> {
   final MapController _mapController = MapController();
-  double _zoom = 15.0;
+  late double _zoom = widget.pins.length > 1 ? 8.5 : 14.0;
 
   @override
   void dispose() {
@@ -78,39 +84,84 @@ class _SafeZoneMapWidgetState extends State<SafeZoneMapWidget> {
     super.dispose();
   }
 
+  void _fitAllPoints() {
+    final allPoints = <LatLng>[
+      ...widget.pins.map((p) => LatLng(p.latitude, p.longitude)),
+      if (widget.userGpsLat != null && widget.userGpsLng != null)
+        LatLng(widget.userGpsLat!, widget.userGpsLng!),
+    ];
+    if (allPoints.length >= 2) {
+      try {
+        final bounds = LatLngBounds.fromPoints(allPoints);
+        _mapController.fitCamera(
+          CameraFit.bounds(
+            bounds: bounds,
+            padding: const EdgeInsets.all(42),
+            maxZoom: 15,
+            minZoom: 5,
+          ),
+        );
+        return;
+      } catch (e) {
+        debugPrint('SafeZoneMapWidget _fitAllPoints skipped: $e');
+      }
+    }
+    try {
+      _mapController.move(LatLng(widget.centerLat, widget.centerLng), _zoom);
+    } catch (e) {
+      debugPrint('SafeZoneMapWidget move fallback skipped: $e');
+    }
+  }
+
   @override
   void didUpdateWidget(covariant SafeZoneMapWidget oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.centerLat != widget.centerLat ||
-        oldWidget.centerLng != widget.centerLng) {
+    final centerChanged = oldWidget.centerLat != widget.centerLat ||
+        oldWidget.centerLng != widget.centerLng;
+    final gpsChanged = oldWidget.userGpsLat != widget.userGpsLat ||
+        oldWidget.userGpsLng != widget.userGpsLng;
+    final pinsChanged = oldWidget.pins.length != widget.pins.length;
+
+    if (centerChanged || gpsChanged || pinsChanged) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
-        try {
-          _mapController.move(
-            LatLng(widget.centerLat, widget.centerLng),
-            _zoom,
-          );
-        } catch (e) {
-          debugPrint('SafeZoneMapWidget didUpdateWidget move skipped: $e');
+        if (widget.pins.length > 1 ||
+            (widget.userGpsLat != null && widget.pins.isNotEmpty)) {
+          _fitAllPoints();
+        } else {
+          try {
+            _mapController.move(
+              LatLng(widget.centerLat, widget.centerLng),
+              _zoom,
+            );
+          } catch (e) {
+            debugPrint('SafeZoneMapWidget didUpdateWidget move skipped: $e');
+          }
         }
       });
     }
   }
 
   void _changeZoom(double delta) {
-    final next = (_zoom + delta).clamp(11.0, 18.0);
+    final next = (_zoom + delta).clamp(5.0, 18.0);
     setState(() => _zoom = next);
     try {
-      _mapController.move(LatLng(widget.centerLat, widget.centerLng), next);
+      final currentCenter = _mapController.camera.center;
+      _mapController.move(currentCenter, next);
     } catch (e) {
       debugPrint('SafeZoneMapWidget _changeZoom skipped: $e');
     }
   }
 
   void _recenter() {
-    setState(() => _zoom = 15.0);
+    if (widget.pins.length > 1 ||
+        (widget.userGpsLat != null && widget.pins.isNotEmpty)) {
+      _fitAllPoints();
+      return;
+    }
+    setState(() => _zoom = 14.0);
     try {
-      _mapController.move(LatLng(widget.centerLat, widget.centerLng), 15.0);
+      _mapController.move(LatLng(widget.centerLat, widget.centerLng), 14.0);
     } catch (e) {
       debugPrint('SafeZoneMapWidget _recenter skipped: $e');
     }
@@ -122,31 +173,72 @@ class _SafeZoneMapWidgetState extends State<SafeZoneMapWidget> {
     final badgeColor = unlocked ? AppTheme.successColor : AppTheme.primaryColor;
     final center = LatLng(widget.centerLat, widget.centerLng);
 
+    final hasUserGps =
+        widget.userGpsLat != null && widget.userGpsLng != null;
+
     final markers = <Marker>[
-      Marker(
-        point: center,
-        width: 40,
-        height: 40,
-        child: Container(
-          decoration: BoxDecoration(
-            color: badgeColor,
-            shape: BoxShape.circle,
-            border: Border.all(color: Colors.white, width: 2.5),
-            boxShadow: [
-              BoxShadow(
-                color: badgeColor.withValues(alpha: 0.35),
-                blurRadius: 10,
-                offset: const Offset(0, 3),
-              ),
-            ],
-          ),
-          child: Icon(
-            unlocked ? LucideIcons.mapPin : LucideIcons.navigation,
-            color: Colors.white,
-            size: 18,
+      if (hasUserGps)
+        Marker(
+          point: LatLng(widget.userGpsLat!, widget.userGpsLng!),
+          width: 96,
+          height: 36,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            decoration: BoxDecoration(
+              color: AppTheme.successColor,
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(color: Colors.white, width: 2),
+              boxShadow: [
+                BoxShadow(
+                  color: AppTheme.successColor.withValues(alpha: 0.4),
+                  blurRadius: 10,
+                  offset: const Offset(0, 3),
+                ),
+              ],
+            ),
+            child: const Row(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(LucideIcons.locateFixed, color: Colors.white, size: 13),
+                SizedBox(width: 4),
+                Text(
+                  'موقعي',
+                  style: TextStyle(
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.white,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
-      ),
+      if (!hasUserGps && widget.pins.isEmpty)
+        Marker(
+          point: center,
+          width: 40,
+          height: 40,
+          child: Container(
+            decoration: BoxDecoration(
+              color: badgeColor,
+              shape: BoxShape.circle,
+              border: Border.all(color: Colors.white, width: 2.5),
+              boxShadow: [
+                BoxShadow(
+                  color: badgeColor.withValues(alpha: 0.35),
+                  blurRadius: 10,
+                  offset: const Offset(0, 3),
+                ),
+              ],
+            ),
+            child: Icon(
+              unlocked ? LucideIcons.mapPin : LucideIcons.navigation,
+              color: Colors.white,
+              size: 18,
+            ),
+          ),
+        ),
       ...widget.pins.map(
         (pin) => Marker(
           point: LatLng(pin.latitude, pin.longitude),
@@ -232,7 +324,9 @@ class _SafeZoneMapWidgetState extends State<SafeZoneMapWidget> {
                       Text(
                         unlocked
                             ? 'تم فك التشفير — الموقع الدقيق مفتوح'
-                            : 'خريطة النطاق الآمن ٥٠٠ متر (PostGIS)',
+                            : widget.showPrivacyCircle
+                                ? 'خريطة النطاق التقريبي للموقع'
+                                : 'خريطة الشقق والمواقع التفاعلية',
                         style: TextStyle(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w800,
@@ -304,8 +398,15 @@ class _SafeZoneMapWidgetState extends State<SafeZoneMapWidget> {
                     options: MapOptions(
                       initialCenter: center,
                       initialZoom: _zoom,
-                      minZoom: 10,
+                      minZoom: 5,
                       maxZoom: 18,
+                      onMapReady: () {
+                        if (widget.pins.length > 1 ||
+                            (widget.userGpsLat != null &&
+                                widget.pins.isNotEmpty)) {
+                          _fitAllPoints();
+                        }
+                      },
                       onTap: widget.onLocationPicked == null
                           ? null
                           : (_, point) => widget.onLocationPicked!(
@@ -320,18 +421,19 @@ class _SafeZoneMapWidgetState extends State<SafeZoneMapWidget> {
                               'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                           userAgentPackageName: 'eg.rahal.app',
                         ),
-                      CircleLayer(
-                        circles: [
-                          CircleMarker(
-                            point: center,
-                            radius: unlocked ? 120 : 500,
-                            useRadiusInMeter: true,
-                            color: badgeColor.withValues(alpha: 0.16),
-                            borderStrokeWidth: 2,
-                            borderColor: badgeColor.withValues(alpha: 0.78),
-                          ),
-                        ],
-                      ),
+                      if (widget.showPrivacyCircle || unlocked)
+                        CircleLayer(
+                          circles: [
+                            CircleMarker(
+                              point: center,
+                              radius: unlocked ? 120 : 500,
+                              useRadiusInMeter: true,
+                              color: badgeColor.withValues(alpha: 0.16),
+                              borderStrokeWidth: 2,
+                              borderColor: badgeColor.withValues(alpha: 0.78),
+                            ),
+                          ],
+                        ),
                       MarkerLayer(markers: markers),
                     ],
                   ),

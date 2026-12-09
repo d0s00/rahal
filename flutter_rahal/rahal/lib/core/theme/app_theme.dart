@@ -177,8 +177,62 @@ class AppTheme {
     );
 
     return base.copyWith(
+      canvasColor: surfaceColor,
       textTheme: textTheme,
+      primaryTextTheme: textTheme,
+      iconTheme: const IconThemeData(color: textPrimary),
       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      dropdownMenuTheme: DropdownMenuThemeData(
+        textStyle: GoogleFonts.cairo(
+          fontSize: 13.5,
+          fontWeight: FontWeight.w700,
+          color: textPrimary,
+        ),
+        menuStyle: MenuStyle(
+          backgroundColor: WidgetStateProperty.all(surfaceColor),
+          surfaceTintColor: WidgetStateProperty.all(Colors.transparent),
+        ),
+      ),
+      popupMenuTheme: PopupMenuThemeData(
+        color: surfaceColor,
+        surfaceTintColor: Colors.transparent,
+        textStyle: GoogleFonts.cairo(
+          fontSize: 13.5,
+          fontWeight: FontWeight.w700,
+          color: textPrimary,
+        ),
+      ),
+      listTileTheme: ListTileThemeData(
+        textColor: textPrimary,
+        iconColor: textPrimary,
+        titleTextStyle: GoogleFonts.cairo(
+          fontSize: 14,
+          fontWeight: FontWeight.w700,
+          color: textPrimary,
+        ),
+        subtitleTextStyle: GoogleFonts.cairo(
+          fontSize: 12,
+          fontWeight: FontWeight.w500,
+          color: textSecondary,
+        ),
+      ),
+      datePickerTheme: DatePickerThemeData(
+        backgroundColor: surfaceColor,
+        surfaceTintColor: Colors.transparent,
+        headerBackgroundColor: primaryColor,
+        headerForegroundColor: Colors.white,
+        dayForegroundColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) return Colors.white;
+          if (states.contains(WidgetState.disabled)) {
+            return textSecondary.withValues(alpha: 0.45);
+          }
+          return textPrimary;
+        }),
+        yearForegroundColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) return Colors.white;
+          return textPrimary;
+        }),
+      ),
       appBarTheme: AppBarTheme(
         backgroundColor: surfaceColor,
         foregroundColor: textPrimary,
@@ -354,18 +408,25 @@ class AppTheme {
         backgroundColor: surfaceColor,
         selectedColor: primaryColor,
         secondarySelectedColor: primaryColor,
+        disabledColor: surfaceSubtle,
+        surfaceTintColor: Colors.transparent,
         checkmarkColor: Colors.white,
         iconTheme: const IconThemeData(color: primaryColor, size: 15),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         labelPadding: const EdgeInsets.symmetric(horizontal: 4),
-        labelStyle: WidgetStateTextStyle.resolveWith((states) {
-          final selected = states.contains(WidgetState.selected);
-          return GoogleFonts.cairo(
-            fontSize: 12,
-            fontWeight: selected ? FontWeight.w800 : FontWeight.w700,
-            color: selected ? Colors.white : textPrimary,
-          );
-        }),
+        labelStyle: GoogleFonts.cairo(
+          fontSize: 12,
+          fontWeight: FontWeight.w700,
+          color: WidgetStateColor.resolveWith((states) {
+            if (states.contains(WidgetState.disabled)) {
+              return textSecondary.withValues(alpha: 0.65);
+            }
+            if (states.contains(WidgetState.selected)) {
+              return Colors.white;
+            }
+            return textPrimary;
+          }),
+        ),
         secondaryLabelStyle: GoogleFonts.cairo(
           fontSize: 12,
           fontWeight: FontWeight.w800,

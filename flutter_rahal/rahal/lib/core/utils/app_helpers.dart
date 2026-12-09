@@ -1,6 +1,6 @@
 import 'dart:convert';
-import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -775,8 +775,13 @@ class LocationService {
   static Future<CapturedLocation> getCurrentLocation() async {
     final serviceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!serviceEnabled) {
+      if (!kIsWeb) {
+        try {
+          await Geolocator.openLocationSettings();
+        } catch (_) {}
+      }
       throw Exception(
-        'خدمة تحديد الموقع (GPS) غير مفعلة على الجهاز؛ يرجى تفعيلها ثم المحاولة مرة أخرى.',
+        'خدمة تحديد الموقع (GPS) غير مفعلة على الهاتف؛ يرجى تفعيل الموقع من الإعدادات ثم المحاولة مرة أخرى.',
       );
     }
 
@@ -787,22 +792,86 @@ class LocationService {
 
     if (permission == LocationPermission.denied) {
       throw Exception(
-        'تم رفض إذن الوصول للموقع الجغرافي. يمكنك منحه من نافذة الأذونات.',
+        'تم رفض إذن الوصول للموقع الجغرافي. يرجى السماح بالوصول للموقع من النافذة المنبثقة.',
       );
     }
 
     if (permission == LocationPermission.deniedForever) {
+      if (!kIsWeb) {
+        try {
+          await Geolocator.openAppSettings();
+        } catch (_) {}
+      }
       throw Exception(
-        'إذن الموقع مرفوض نهائياً؛ يرجى تفعيله من إعدادات التطبيق في الهاتف أو المتصفح.',
+        'إذن الموقع مرفوض نهائياً؛ تم فتح إعدادات التطبيق — يرجى تفعيل إذن الموقع ثم المحاولة مرة أخرى.',
       );
     }
 
-    final position = await Geolocator.getCurrentPosition(
-      locationSettings: const LocationSettings(
-        accuracy: LocationAccuracy.high,
-        timeLimit: Duration(seconds: 15),
-      ),
-    );
+    Position? position;
+    final isAndroid =
+        !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+
+    if (isAndroid) {
+      // 1) Try Fused Location Provider (high accuracy — fast when Play Services + Wi-Fi/GPS available)
+      try {
+        position = await Geolocator.getCurrentPosition(
+          locationSettings: AndroidSettings(
+            accuracy: LocationAccuracy.high,
+            timeLimit: const Duration(seconds: 12),
+            forceLocationManager: false,
+          ),
+        );
+      } catch (_) {
+        // 2) Fallback to native Android LocationManager (Network + GPS providers — works indoors & without Play Services)
+        try {
+          position = await Geolocator.getCurrentPosition(
+            locationSettings: AndroidSettings(
+              accuracy: LocationAccuracy.medium,
+              timeLimit: const Duration(seconds: 12),
+              forceLocationManager: true,
+            ),
+          );
+        } catch (_) {
+          // 3) Fallback to last known real device fix (Fused, then LocationManager)
+          try {
+            position = await Geolocator.getLastKnownPosition(
+              forceAndroidLocationManager: false,
+            );
+          } catch (_) {}
+          position ??= await Geolocator.getLastKnownPosition(
+            forceAndroidLocationManager: true,
+          );
+        }
+      }
+    } else {
+      try {
+        position = await Geolocator.getCurrentPosition(
+          locationSettings: const LocationSettings(
+            accuracy: LocationAccuracy.high,
+            timeLimit: Duration(seconds: 12),
+          ),
+        );
+      } catch (_) {
+        try {
+          position = await Geolocator.getCurrentPosition(
+            locationSettings: const LocationSettings(
+              accuracy: LocationAccuracy.medium,
+              timeLimit: Duration(seconds: 10),
+            ),
+          );
+        } catch (_) {
+          if (!kIsWeb) {
+            position = await Geolocator.getLastKnownPosition();
+          }
+        }
+      }
+    }
+
+    if (position == null) {
+      throw Exception(
+        'تعذر التقاط إشارة GPS حالياً؛ تأكد من تفعيل الموقع في الهاتف وحاول مرة أخرى.',
+      );
+    }
 
     return CapturedLocation(
       latitude: position.latitude,
