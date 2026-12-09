@@ -5,6 +5,9 @@
   "author": "Rahal Academic Project Team",
   "private": true,
   "license": "MIT",
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "build": "nest build",
     "lint": "tsc --noEmit",
