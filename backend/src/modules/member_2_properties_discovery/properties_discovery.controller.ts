@@ -807,6 +807,35 @@ function hasValidImageMagicBytes(buf: Buffer): boolean {
   return false;
 }
 
+function hasValidVideoBufferMagicBytes(buf: Buffer): boolean {
+  if (!buf || buf.length < 4) return false;
+  if (
+    buf.length >= 12 &&
+    buf[4] === 0x66 &&
+    buf[5] === 0x74 &&
+    buf[6] === 0x79 &&
+    buf[7] === 0x70
+  ) {
+    return true;
+  }
+  if (
+    buf[0] === 0x1a &&
+    buf[1] === 0x45 &&
+    buf[2] === 0xdf &&
+    buf[3] === 0xa3
+  ) {
+    return true;
+  }
+  if (
+    buf.length >= 12 &&
+    buf.toString('ascii', 0, 4) === 'RIFF' &&
+    buf.toString('ascii', 8, 11) === 'AVI'
+  ) {
+    return true;
+  }
+  return false;
+}
+
 function hasValidVideoMagicBytes(filePath: string): boolean {
   let fd: number | null = null;
   try {
@@ -1251,24 +1280,26 @@ export class PropertiesController {
   })
   @UseInterceptors(
     FileInterceptor('file', {
-      storage: diskStorage({
-        destination: (_req: any, _file: any, cb: any) => {
-          const uploadDir = path.join(
-            process.env.UPLOADS_DIR || path.join(process.cwd(), 'uploads'),
-            'properties',
-          );
-          fs.promises
-            .mkdir(uploadDir, { recursive: true })
-            .then(() => cb(null, uploadDir))
-            .catch((err) => cb(err, uploadDir));
-        },
-        filename: (_req: any, file: any, cb: any) => {
-          const rawExt = path.extname(file.originalname || '').toLowerCase().replace('.', '');
-          const allowed = new Set(['mp4', 'webm', 'mov', 'm4v', 'avi', 'mkv']);
-          const safeExt = allowed.has(rawExt) ? rawExt : 'mp4';
-          cb(null, `video-${crypto.randomUUID()}.${safeExt}`);
-        },
-      }),
+      storage: process.env.CLOUDINARY_URL?.trim()
+        ? memoryStorage()
+        : diskStorage({
+            destination: (_req: any, _file: any, cb: any) => {
+              const uploadDir = path.join(
+                process.env.UPLOADS_DIR || path.join(process.cwd(), 'uploads'),
+                'properties',
+              );
+              fs.promises
+                .mkdir(uploadDir, { recursive: true })
+                .then(() => cb(null, uploadDir))
+                .catch((err) => cb(err, uploadDir));
+            },
+            filename: (_req: any, file: any, cb: any) => {
+              const rawExt = path.extname(file.originalname || '').toLowerCase().replace('.', '');
+              const allowed = new Set(['mp4', 'webm', 'mov', 'm4v', 'avi', 'mkv']);
+              const safeExt = allowed.has(rawExt) ? rawExt : 'mp4';
+              cb(null, `video-${crypto.randomUUID()}.${safeExt}`);
+            },
+          }),
       limits: {
         fileSize: Math.min(500, Math.max(10, Number(process.env.MAX_VIDEO_UPLOAD_MB) || 100)) * 1024 * 1024,
       },
@@ -1286,17 +1317,45 @@ export class PropertiesController {
       },
     }),
   )
-  uploadPropertyVideo(
+  async uploadPropertyVideo(
     @UploadedFile()
-    file?: { filename: string; originalname: string; mimetype: string; size: number },
+    file?: {
+      filename?: string;
+      buffer?: Buffer;
+      originalname: string;
+      mimetype: string;
+      size: number;
+    },
   ) {
     if (!file) {
       throw new BadRequestException('يرجى اختيار ملف فيديو صالح للرفع');
     }
+
+    if (file.buffer) {
+      if (!hasValidVideoBufferMagicBytes(file.buffer)) {
+        throw new BadRequestException(
+          'محتوى ملف الفيديو غير صالح أو مزيف (Magic Bytes Mismatch)',
+        );
+      }
+      const storedVideoUrl = await this.diskStorageService.persistPropertyVideo(
+        file.buffer,
+        'video',
+      );
+      return {
+        ok: true,
+        relativeVideoUrl: storedVideoUrl,
+        videoUrl: resolvePublicAssetUrl(storedVideoUrl),
+        filename: file.originalname || 'video.mp4',
+        sizeBytes: file.size || file.buffer.length,
+        mimeType: file.mimetype,
+      };
+    }
+
+    const savedFilename = file.filename || '';
     const videoAbsPath = path.join(
       process.env.UPLOADS_DIR || path.join(process.cwd(), 'uploads'),
       'properties',
-      file.filename,
+      savedFilename,
     );
     if (!hasValidVideoMagicBytes(videoAbsPath)) {
       try {
@@ -1308,12 +1367,12 @@ export class PropertiesController {
         'محتوى ملف الفيديو غير صالح أو مزيف (Magic Bytes Mismatch)',
       );
     }
-    const relativeVideoUrl = `/uploads/properties/${file.filename}`;
+    const relativeVideoUrl = `/uploads/properties/${savedFilename}`;
     return {
       ok: true,
       relativeVideoUrl,
       videoUrl: resolvePublicAssetUrl(relativeVideoUrl),
-      filename: file.filename,
+      filename: savedFilename,
       sizeBytes: file.size,
       mimeType: file.mimetype,
     };

@@ -15,7 +15,7 @@ import { DeleteAccountResult, DeleteUserAccountUseCase, FirebaseAuthExchangeResu
 import { FileInterceptor } from '@nestjs/platform-express';
 import { KYC_CAPTURE_STAGES_REGISTRY } from '../member_2_properties_discovery/properties_discovery.service';
 import { resolveEffectiveAdminPermissions } from '../../common/constants/platform.constants';
-import { DiskStorageService } from '../../common/storage/storage.module';
+import { CloudStorageService, DiskStorageService } from '../../common/storage/storage.module';
 
 // --- Merged from auth.controller.ts ---
 
@@ -773,6 +773,7 @@ export class KycController {
     private readonly getKycStatusUseCase: GetKycStatusUseCase,
     private readonly uploadSupplementaryDocumentUseCase: UploadSupplementaryDocumentUseCase,
     private readonly diskStorageService: DiskStorageService,
+    @Optional() private readonly cloudStorageService?: CloudStorageService,
   ) {}
 
   /**
@@ -960,17 +961,33 @@ export class KycController {
       );
     }
 
-    const filePath =
-      this.diskStorageService.getPrivateKycDocumentPath(safeFilename);
-    if (!filePath) {
-      throw new NotFoundException('DOCUMENT_NOT_FOUND: وثيقة الهوية غير موجودة');
-    }
-
     res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Content-Security-Policy', "default-src 'none'; sandbox");
-    res.sendFile(filePath);
+
+    const filePath =
+      this.diskStorageService.getPrivateKycDocumentPath(safeFilename);
+    if (filePath) {
+      res.sendFile(filePath);
+      return;
+    }
+
+    if (this.cloudStorageService?.isEnabled()) {
+      const cloudUrl = await this.cloudStorageService.findAssetUrlByFilename(
+        'rahal/kyc',
+        safeFilename,
+      );
+      if (cloudUrl) {
+        const streamed = await this.cloudStorageService.streamRemoteUrl(
+          cloudUrl,
+          res,
+        );
+        if (streamed) return;
+      }
+    }
+
+    throw new NotFoundException('DOCUMENT_NOT_FOUND: وثيقة الهوية غير موجودة');
   }
 }
 

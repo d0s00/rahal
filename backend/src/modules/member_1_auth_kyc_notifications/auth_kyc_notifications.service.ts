@@ -96,10 +96,12 @@ export const SEEDED_DEMO_ACCOUNT_IDS = new Set([
  * Always disabled in production; enabled in development/academic demo unless explicitly set to 'false'.
  */
 export function isDemoIdentityEnabled(): boolean {
-  if (process.env.NODE_ENV === 'production') {
-    return false;
-  }
   const envVal = process.env.ENABLE_DEMO_ACCOUNTS?.trim().toLowerCase();
+  if (process.env.NODE_ENV === 'production') {
+    const academicDemo =
+      process.env.ALLOW_ACADEMIC_DEMO_MODE?.trim().toLowerCase() === 'true';
+    return academicDemo && envVal === 'true';
+  }
   if (envVal !== undefined && envVal !== '') {
     return envVal === 'true';
   }
@@ -2008,6 +2010,14 @@ export class UpdateUserProfileUseCase {
 
     let cleanSpecialCaseDocUrl = command.specialCaseDocUrl?.trim();
     if (cleanSpecialCaseDocUrl) {
+      const isAllowedLocalKyc =
+        cleanSpecialCaseDocUrl.startsWith('/api/v1/kyc/documents/') &&
+        !cleanSpecialCaseDocUrl.includes('..') &&
+        cleanSpecialCaseDocUrl.includes(`-${existing.id}-`);
+      const isAllowedCloudKyc =
+        /^https:\/\/res\.cloudinary\.com\//i.test(cleanSpecialCaseDocUrl) &&
+        cleanSpecialCaseDocUrl.includes('/rahal/kyc/') &&
+        cleanSpecialCaseDocUrl.includes(`-${existing.id}-`);
       if (cleanSpecialCaseDocUrl.startsWith('data:image/')) {
         cleanSpecialCaseDocUrl =
           await this.diskStorageService.persistPrivateKycDocument(
@@ -2015,11 +2025,7 @@ export class UpdateUserProfileUseCase {
             'supp-doc',
             existing.id,
           );
-      } else if (
-        !cleanSpecialCaseDocUrl.startsWith('/api/v1/kyc/documents/') ||
-        cleanSpecialCaseDocUrl.includes('..') ||
-        !cleanSpecialCaseDocUrl.includes(`-${existing.id}-`)
-      ) {
+      } else if (!isAllowedLocalKyc && !isAllowedCloudKyc) {
         throw AppDomainException.badRequest({
           errorCode: 'PRIVATE_SUPPLEMENTARY_STORAGE_REQUIRED',
           messageAr:
@@ -2728,6 +2734,15 @@ export class VerifyLiveKycUseCase {
       return;
     }
 
+    const isExistingCloudKycUri =
+      /^https:\/\/res\.cloudinary\.com\//i.test(trimmed) &&
+      trimmed.includes('/rahal/kyc/') &&
+      !trimmed.includes('..');
+
+    if (isExistingCloudKycUri) {
+      return;
+    }
+
     const isExistingProtectedKycUri =
       trimmed.startsWith('/api/v1/kyc/documents/') &&
       /\.(jpg|jpeg|png|webp)$/i.test(trimmed) &&
@@ -2857,7 +2872,11 @@ export class VerifyLiveKycUseCase {
       prefix: string,
     ): Promise<string> => {
       const trimmed = payload.trim();
-      if (trimmed.startsWith('/api/v1/kyc/documents/')) {
+      if (
+        trimmed.startsWith('/api/v1/kyc/documents/') ||
+        (/^https:\/\/res\.cloudinary\.com\//i.test(trimmed) &&
+          trimmed.includes('/rahal/kyc/'))
+      ) {
         const cleanFile = path.basename(trimmed.split('?')[0]);
         if (
           !cleanFile.includes(`-${command.userId.replace(/[^a-zA-Z0-9_-]/g, '')}-`) &&

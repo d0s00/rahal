@@ -9,7 +9,8 @@ import { CurrentUser, Roles } from '../../common/decorators/auth.decorators';
 import { resolveEffectiveAdminPermissions } from '../../common/constants/platform.constants';
 import { AppDomainException } from '../../common/exceptions/app-domain.exception';
 import { AdminRoleGuard, JwtAuthGuard, RolesGuard, VerifiedUserGuard } from '../../common/guards/auth.guards';
-import { DiskStorageService } from '../../common/storage/storage.module';
+import { CloudStorageService, DiskStorageService } from '../../common/storage/storage.module';
+const { memoryStorage } = require('multer') as { memoryStorage: () => any };
 import { ApprovePayoutRequestUseCase, DepositWalletUseCase, FileDisputeUseCase, GetBookingLedgerUseCase, GetDisputeByBookingUseCase, GetHostWalletUseCase, LookupCryptographicHashUseCase, ReleaseEscrowUseCase, RequestPayoutUseCase, ResolveDisputeUseCase, UpdateDisputePoliceReportUseCase, VerifyUploadedFileIntegrityUseCase } from './wallet_disputes_verify.service';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { Response } from 'express';
@@ -607,6 +608,7 @@ export class DisputesController {
     private readonly fileDisputeUseCase: FileDisputeUseCase,
     private readonly getDisputeByBookingUseCase: GetDisputeByBookingUseCase,
     private readonly updateDisputePoliceReportUseCase: UpdateDisputePoliceReportUseCase,
+    @Optional() private readonly cloudStorageService?: CloudStorageService,
   ) {}
 
   /**
@@ -629,6 +631,7 @@ export class DisputesController {
   })
   @UseInterceptors(
     FileInterceptor('file', {
+      storage: memoryStorage(),
       limits: { fileSize: 25 * 1024 * 1024 },
       fileFilter: (_req: any, file: any, cb: any) => {
         const mime = String(file?.mimetype || '').toLowerCase();
@@ -686,20 +689,32 @@ export class DisputesController {
     }
 
     const digestSha256 = sha256Hex(file.buffer);
-    const privateStorageRoot = path.resolve(
-      process.env.PRIVATE_STORAGE_DIR || path.resolve(process.cwd(), 'private_storage'),
-    );
-    const evidenceDir = path.resolve(privateStorageRoot, 'evidence');
-    await fs.promises.mkdir(evidenceDir, { recursive: true });
     const safeExt =
       detectedExt === '.mp4' && rawExt === '.mov'
         ? '.mov'
         : detectedExt === '.jpg' && rawExt === '.jpeg'
           ? '.jpeg'
           : detectedExt;
-    const storedFileName = `ev-${digestSha256.slice(0, 16)}-${Date.now().toString(36)}${safeExt}`;
-    const absPath = path.join(evidenceDir, storedFileName);
-    await fs.promises.writeFile(absPath, file.buffer);
+    const storedFileStem = `ev-${digestSha256.slice(0, 16)}-${Date.now().toString(36)}`;
+    const storedFileName = `${storedFileStem}${safeExt}`;
+
+    let resolvedEvidenceUrl = `/api/v1/disputes/evidence/${storedFileName}`;
+    if (this.cloudStorageService?.isEnabled()) {
+      const uploaded = await this.cloudStorageService.uploadBuffer(file.buffer, {
+        folder: 'rahal/disputes',
+        publicId: storedFileStem,
+        resourceType: 'auto',
+      });
+      resolvedEvidenceUrl = uploaded.secureUrl;
+    } else {
+      const privateStorageRoot = path.resolve(
+        process.env.PRIVATE_STORAGE_DIR || path.resolve(process.cwd(), 'private_storage'),
+      );
+      const evidenceDir = path.resolve(privateStorageRoot, 'evidence');
+      await fs.promises.mkdir(evidenceDir, { recursive: true });
+      const absPath = path.join(evidenceDir, storedFileName);
+      await fs.promises.writeFile(absPath, file.buffer);
+    }
 
     const roleUpper = String(user?.role || '').toUpperCase();
     const uploaderRole =
@@ -710,7 +725,7 @@ export class DisputesController {
           : 'المستأجر / النزيل';
 
     return {
-      url: `/api/v1/disputes/evidence/${storedFileName}`,
+      url: resolvedEvidenceUrl,
       fileName: file.originalname || storedFileName,
       storedFileName,
       mimeType: file.mimetype || 'application/octet-stream',
@@ -747,21 +762,38 @@ export class DisputesController {
       safeName,
       user as any,
     );
-    const privateStorageRoot = path.resolve(
-      process.env.PRIVATE_STORAGE_DIR || path.resolve(process.cwd(), 'private_storage'),
-    );
-    const evidenceDir = path.resolve(privateStorageRoot, 'evidence');
-    const absPath = path.resolve(evidenceDir, safeName);
-    if (!absPath.startsWith(evidenceDir + path.sep) || !fs.existsSync(absPath)) {
-      throw new BadRequestException('ملف الدليل غير موجود');
-    }
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Content-Security-Policy', "default-src 'none'; sandbox");
     if (safeName.toLowerCase().endsWith('.pdf')) {
       res.setHeader('Content-Disposition', `attachment; filename="${safeName}"`);
     }
-    res.sendFile(absPath);
+
+    const privateStorageRoot = path.resolve(
+      process.env.PRIVATE_STORAGE_DIR || path.resolve(process.cwd(), 'private_storage'),
+    );
+    const evidenceDir = path.resolve(privateStorageRoot, 'evidence');
+    const absPath = path.resolve(evidenceDir, safeName);
+    if (absPath.startsWith(evidenceDir + path.sep) && fs.existsSync(absPath)) {
+      res.sendFile(absPath);
+      return;
+    }
+
+    if (this.cloudStorageService?.isEnabled()) {
+      const cloudUrl = await this.cloudStorageService.findAssetUrlByFilename(
+        'rahal/disputes',
+        safeName,
+      );
+      if (cloudUrl) {
+        const streamed = await this.cloudStorageService.streamRemoteUrl(
+          cloudUrl,
+          res,
+        );
+        if (streamed) return;
+      }
+    }
+
+    throw new BadRequestException('ملف الدليل غير موجود');
   }
 
   /**
@@ -1032,6 +1064,7 @@ export class VerificationController {
   })
   @UseInterceptors(
     FileInterceptor('file', {
+      storage: memoryStorage(),
       limits: { fileSize: 25 * 1024 * 1024 },
     }),
   )

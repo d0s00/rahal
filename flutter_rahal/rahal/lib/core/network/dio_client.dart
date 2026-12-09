@@ -31,11 +31,19 @@ class ApiConstants {
   }
 
   /// Resolves the backend server origin for media URLs (`/uploads/...`).
-  /// Uses `10.0.2.2:3000` on Android emulator (falling back to `127.0.0.1:3000`
-  /// on USB physical devices) and `localhost:3000` on Web/Desktop.
+  /// Uses `SERVER_ORIGIN` if provided, or extracts the origin from `API_BASE_URL`
+  /// when `--dart-define=API_BASE_URL=...` is set. Otherwise uses `10.0.2.2:3000`
+  /// on Android emulator (falling back to `127.0.0.1:3000` on USB physical devices)
+  /// and `localhost:3000` on Web/Desktop.
   static String get serverOrigin {
     if (_envServerOrigin.isNotEmpty) {
-      return _envServerOrigin;
+      return _envServerOrigin.replaceFirst(RegExp(r'/+$'), '');
+    }
+    if (_envBaseUrl.isNotEmpty) {
+      final parsed = Uri.tryParse(_envBaseUrl.trim());
+      if (parsed != null && parsed.hasScheme && parsed.host.isNotEmpty) {
+        return parsed.origin.replaceFirst(RegExp(r'/+$'), '');
+      }
     }
     if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
       return _androidRuntimeOrigin ?? 'http://10.0.2.2:3000';
@@ -43,10 +51,10 @@ class ApiConstants {
     return 'http://localhost:3000';
   }
 
-  /// عنوان خادم NestJS المحلي مع دعم البيئات المختلفة (الويب والمحاكي والهاتف الحقيقي).
+  /// عنوان خادم NestJS مع دعم `--dart-define=API_BASE_URL=...` والبيئات المحلية (الويب والمحاكي والهاتف الحقيقي).
   static String get baseUrl {
     if (_envBaseUrl.isNotEmpty) {
-      return _envBaseUrl;
+      return _envBaseUrl.trim().replaceFirst(RegExp(r'/+$'), '');
     }
     return '$serverOrigin/api/v1';
   }
@@ -333,9 +341,9 @@ class ErrorInterceptor extends Interceptor {
       case DioExceptionType.connectionTimeout:
       case DioExceptionType.sendTimeout:
       case DioExceptionType.receiveTimeout:
-        return 'انتهت مهلة الاتصال بالخادم، يرجى التأكد من تشغيل الخادم المحلي والمحاولة مرة أخرى.';
+        return 'انتهت مهلة الاتصال بالخادم، يرجى التأكد من الاتصال بالإنترنت والمحاولة مرة أخرى.';
       case DioExceptionType.connectionError:
-        return 'تعذر الاتصال بالخادم (${ApiConstants.baseUrl}). تأكد من تشغيل الخادم المحلي.';
+        return 'تعذر الاتصال بالخادم (${ApiConstants.baseUrl}). تأكد من الاتصال بالإنترنت وتشغيل الخادم.';
       case DioExceptionType.cancel:
         return 'تم إلغاء الطلب.';
       default:
@@ -377,9 +385,9 @@ class DioClient {
     _dio = Dio(
       BaseOptions(
         baseUrl: ApiConstants.baseUrl,
-        connectTimeout: const Duration(seconds: 30),
-        receiveTimeout: const Duration(seconds: 30),
-        sendTimeout: const Duration(seconds: 30),
+        connectTimeout: const Duration(seconds: 60),
+        receiveTimeout: const Duration(seconds: 60),
+        sendTimeout: const Duration(seconds: 60),
         contentType: Headers.jsonContentType,
         headers: const {'Accept': 'application/json'},
       ),

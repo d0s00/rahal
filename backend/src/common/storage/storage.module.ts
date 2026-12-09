@@ -1,8 +1,12 @@
-import { Global, Injectable, Logger, Module, OnModuleInit } from '@nestjs/common';
+import { Global, Injectable, Logger, Module, OnModuleInit, Optional } from '@nestjs/common';
 import * as crypto from 'crypto';
 import * as fs from 'fs';
 import * as path from 'path';
 import { AppDomainException } from '../exceptions/app-domain.exception';
+import { CloudStorageService } from './cloud-storage.service';
+
+export { CloudStorageService } from './cloud-storage.service';
+export type { CloudStorageFolder, CloudUploadOptions, CloudUploadResult } from './cloud-storage.service';
 
 // --- Merged from disk-storage.service.ts ---
 const ALLOWED_IMAGE_EXTENSIONS = new Set(['jpg', 'jpeg', 'png', 'webp', 'gif', 'avif']);
@@ -158,6 +162,14 @@ export class DiskStorageService implements OnModuleInit {
     'kyc',
   );
 
+  constructor(
+    @Optional() private readonly cloudStorage?: CloudStorageService,
+  ) {}
+
+  isCloudStorageEnabled(): boolean {
+    return Boolean(this.cloudStorage?.isEnabled());
+  }
+
   /**
    * تهيئة المجلدات اللازمة لرفع وسائط العقارات ووثائق KYC وإنشاء الصور التوضيحية الافتراضية.
    */
@@ -205,7 +217,16 @@ export class DiskStorageService implements OnModuleInit {
         });
       }
       const ext = detectVideoExtension(input);
-      const fileName = `${prefix}-${crypto.randomUUID()}.${ext}`;
+      const baseId = `${prefix}-${crypto.randomUUID()}`;
+      if (this.cloudStorage?.isEnabled()) {
+        const uploaded = await this.cloudStorage.uploadBuffer(input, {
+          folder: 'rahal/properties',
+          publicId: baseId,
+          resourceType: 'auto',
+        });
+        return uploaded.secureUrl;
+      }
+      const fileName = `${baseId}.${ext}`;
       const absPath = path.join(this.propertiesUploadDir, fileName);
       await fs.promises.writeFile(absPath, input);
       return `/uploads/properties/${fileName}`;
@@ -252,7 +273,16 @@ export class DiskStorageService implements OnModuleInit {
       });
     }
     const finalExt = detectStrictVideoExtension(buffer);
-    const fileName = `${prefix}-${crypto.randomUUID()}.${finalExt}`;
+    const baseId = `${prefix}-${crypto.randomUUID()}`;
+    if (this.cloudStorage?.isEnabled()) {
+      const uploaded = await this.cloudStorage.uploadBuffer(buffer, {
+        folder: 'rahal/properties',
+        publicId: baseId,
+        resourceType: 'auto',
+      });
+      return uploaded.secureUrl;
+    }
+    const fileName = `${baseId}.${finalExt}`;
     const absPath = path.join(this.propertiesUploadDir, fileName);
     await fs.promises.writeFile(absPath, buffer);
     return `/uploads/properties/${fileName}`;
@@ -308,7 +338,16 @@ export class DiskStorageService implements OnModuleInit {
     }
 
     const ext = detectImageExtension(buffer, fallbackExt);
-    const fileName = `${cleanPrefix}-${userTag}-${crypto.randomUUID()}.${ext}`;
+    const baseId = `${cleanPrefix}-${userTag}-${crypto.randomUUID()}`;
+    if (this.cloudStorage?.isEnabled()) {
+      const uploaded = await this.cloudStorage.uploadBuffer(buffer, {
+        folder: 'rahal/kyc',
+        publicId: baseId,
+        resourceType: 'auto',
+      });
+      return uploaded.secureUrl;
+    }
+    const fileName = `${baseId}.${ext}`;
     const absPath = path.join(this.privateKycDir, fileName);
 
     await fs.promises.writeFile(absPath, buffer);
@@ -371,7 +410,16 @@ export class DiskStorageService implements OnModuleInit {
         });
       }
       const ext = detectImageExtension(input);
-      const fileName = `${prefix}-${crypto.randomUUID()}.${ext}`;
+      const baseId = `${prefix}-${crypto.randomUUID()}`;
+      if (this.cloudStorage?.isEnabled()) {
+        const uploaded = await this.cloudStorage.uploadBuffer(input, {
+          folder: this.cloudStorage.resolveFolderForPrefix(prefix),
+          publicId: baseId,
+          resourceType: 'auto',
+        });
+        return uploaded.secureUrl;
+      }
+      const fileName = `${baseId}.${ext}`;
       const absPath = path.join(this.propertiesUploadDir, fileName);
       await fs.promises.writeFile(absPath, input);
       return `/uploads/properties/${fileName}`;
@@ -445,7 +493,16 @@ export class DiskStorageService implements OnModuleInit {
     }
 
     const finalExt = detectImageExtension(buffer, ext);
-    const fileName = `${prefix}-${crypto.randomUUID()}.${finalExt}`;
+    const baseId = `${prefix}-${crypto.randomUUID()}`;
+    if (this.cloudStorage?.isEnabled()) {
+      const uploaded = await this.cloudStorage.uploadBuffer(buffer, {
+        folder: this.cloudStorage.resolveFolderForPrefix(prefix),
+        publicId: baseId,
+        resourceType: 'auto',
+      });
+      return uploaded.secureUrl;
+    }
+    const fileName = `${baseId}.${finalExt}`;
     const absPath = path.join(this.propertiesUploadDir, fileName);
     await fs.promises.writeFile(absPath, buffer);
     return `/uploads/properties/${fileName}`;
@@ -476,7 +533,13 @@ export class DiskStorageService implements OnModuleInit {
    * or a transaction is aborted to prevent storage bloat.
    */
   async deleteUploadedMedia(relativeUrl: string): Promise<boolean> {
-    if (!relativeUrl || !relativeUrl.startsWith('/uploads/properties/')) {
+    if (!relativeUrl) {
+      return false;
+    }
+    if (this.cloudStorage?.isEnabled() && this.cloudStorage.isCloudinaryUrl(relativeUrl)) {
+      return this.cloudStorage.deleteByUrl(relativeUrl);
+    }
+    if (!relativeUrl.startsWith('/uploads/properties/')) {
       return false;
     }
     const fileName = path.basename(relativeUrl);
@@ -515,7 +578,7 @@ export class DiskStorageService implements OnModuleInit {
  */
 @Global()
 @Module({
-  providers: [DiskStorageService],
-  exports: [DiskStorageService],
+  providers: [CloudStorageService, DiskStorageService],
+  exports: [CloudStorageService, DiskStorageService],
 })
 export class StorageModule {}

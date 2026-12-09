@@ -37,15 +37,26 @@ async function bootstrap(): Promise<void> {
   app.use(compression());
 
   const configService = app.get(ConfigService);
-  const port = configService.get<number>('PORT', 3000);
+  const port = Number(process.env.PORT) || configService.get<number>('PORT', 3000);
   const apiPrefix = configService.get<string>('API_PREFIX', 'api/v1');
   const isProd = configService.get<string>('NODE_ENV') === 'production';
+  const isAcademicDemo =
+    process.env.ALLOW_ACADEMIC_DEMO_MODE?.trim().toLowerCase() === 'true';
 
   const allowedOrigins = configService
     .get<string>('CORS_ORIGINS', 'http://localhost:3000,http://localhost:8080')
     .split(',')
-    .map((origin) => origin.trim())
+    .map((origin) => origin.trim().replace(/\/+$/, ''))
     .filter(Boolean);
+
+  // Lightweight, public, database-free health check for Render & UptimeRobot
+  // (avoids waking or burning Neon PostgreSQL compute hours on periodic pings)
+  expressInstance.get('/api/health', (_req: express.Request, res: express.Response) => {
+    res.status(200).json({
+      status: 'ok',
+      timestamp: new Date().toISOString(),
+    });
+  });
 
   // Standard HTTP security headers
   app.use(
@@ -98,7 +109,26 @@ async function bootstrap(): Promise<void> {
   );
 
   app.enableCors({
-    origin: isProd && allowedOrigins.length > 0 ? allowedOrigins : true,
+    origin: (
+      origin: string | undefined,
+      callback: (err: Error | null, allow?: boolean) => void,
+    ) => {
+      // Always allow requests without an Origin header (native Flutter mobile apps, curl, health probes)
+      if (!origin) {
+        callback(null, true);
+        return;
+      }
+      if (!isProd || allowedOrigins.length === 0) {
+        callback(null, true);
+        return;
+      }
+      const normalized = origin.trim().replace(/\/+$/, '');
+      if (allowedOrigins.includes(normalized)) {
+        callback(null, true);
+        return;
+      }
+      callback(new Error(`CORS blocked for origin: ${origin}`), false);
+    },
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     credentials: true,
     allowedHeaders: [
@@ -122,16 +152,18 @@ async function bootstrap(): Promise<void> {
     }),
   );
 
-  const swaggerEnabled = !isProd || process.env.ENABLE_SWAGGER === 'true';
+  const swaggerEnabled =
+    !isProd || process.env.ENABLE_SWAGGER === 'true' || isAcademicDemo;
   if (swaggerEnabled) {
     setupRahalSwagger(app, apiPrefix);
   }
 
-  await app.listen(port);
-  logger.log(`🚀 Rahal API running on: http://localhost:${port}/${apiPrefix}`);
+  await app.listen(port, '0.0.0.0');
+  logger.log(`🚀 Rahal API running on: http://0.0.0.0:${port}/${apiPrefix}`);
+  logger.log(`💓 Lightweight Render health check: http://0.0.0.0:${port}/api/health`);
   if (swaggerEnabled) {
     logger.log(
-      `📚 Swagger API Docs available at: http://localhost:${port}/${apiPrefix}/docs`,
+      `📚 Swagger API Docs available at: http://0.0.0.0:${port}/${apiPrefix}/docs`,
     );
   }
 }

@@ -37,10 +37,15 @@ import {
 } from '@prisma/client';
 import * as crypto from 'crypto';
 
-// Guard Line 1: Hard-abort outside explicit local demo opt-in
-if (process.env.NODE_ENV === 'production' || process.env.ALLOW_DEMO_SEED !== 'true') {
+// Guard Line 1: Hard-abort outside explicit demo opt-in
+const isAcademicHostedDemo =
+  process.env.ALLOW_ACADEMIC_DEMO_MODE?.trim().toLowerCase() === 'true';
+if (
+  (process.env.NODE_ENV === 'production' && !isAcademicHostedDemo) ||
+  process.env.ALLOW_DEMO_SEED !== 'true'
+) {
   console.error(
-    '❌ SECURITY GUARD: seed.demo.ts is blocked. Requires NODE_ENV !== "production" and ALLOW_DEMO_SEED=true.',
+    '❌ SECURITY GUARD: seed.demo.ts is blocked. Requires ALLOW_DEMO_SEED=true and (NODE_ENV !== "production" or ALLOW_ACADEMIC_DEMO_MODE=true).',
   );
   process.exit(1);
 }
@@ -325,12 +330,12 @@ async function main(): Promise<void> {
       birthDate: '1999-05-15',
       governorateOnId: 'البحيرة',
       genderOnId: Gender.female,
-      idFrontImagePath: '/uploads/properties/kyc-guest-front.jpg',
-      idBackImagePath: '/uploads/properties/kyc-guest-back.jpg',
-      selfieLiveImagePath: '/uploads/properties/kyc-guest-selfie.jpg',
+      idFrontImagePath: 'https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=800&q=80',
+      idBackImagePath: 'https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=800&q=80',
+      selfieLiveImagePath: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=600&q=80',
       faceMatchConfidence: 98.5,
       intentProofType: IntentProofType.student_id,
-      intentProofImagePath: '/uploads/properties/kyc-guest-intent.jpg',
+      intentProofImagePath: 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=800&q=80',
       ocrExtractedData: { governorate: 'البحيرة', gender: 'female' },
       status: VerificationStatus.VERIFIED,
       verifiedAt: new Date(),
@@ -370,12 +375,12 @@ async function main(): Promise<void> {
       birthDate: '1975-01-01',
       governorateOnId: 'القاهرة',
       genderOnId: Gender.male,
-      idFrontImagePath: '/uploads/properties/kyc-host-front.jpg',
-      idBackImagePath: '/uploads/properties/kyc-host-back.jpg',
-      selfieLiveImagePath: '/uploads/properties/kyc-host-selfie.jpg',
+      idFrontImagePath: 'https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=800&q=80',
+      idBackImagePath: 'https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=800&q=80',
+      selfieLiveImagePath: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80',
       faceMatchConfidence: 97.9,
       intentProofType: IntentProofType.property_deed,
-      intentProofImagePath: '/uploads/properties/kyc-host-deed.jpg',
+      intentProofImagePath: 'https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=800&q=80',
       ocrExtractedData: { governorate: 'القاهرة', gender: 'male' },
       status: VerificationStatus.VERIFIED,
       verifiedAt: new Date(),

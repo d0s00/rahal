@@ -190,8 +190,12 @@ export class EnvironmentVariables {
   @Max(100)
   KYC_MIN_FACE_CONFIDENCE: number = 85.0;
 
-  @IsIn(['s3', 'local', 'gcs'])
-  STORAGE_PROVIDER: string = 's3';
+  @IsIn(['s3', 'local', 'gcs', 'cloudinary'])
+  STORAGE_PROVIDER: string = 'local';
+
+  @IsOptional()
+  @IsString()
+  CLOUDINARY_URL?: string;
 
   @IsOptional()
   @IsString()
@@ -220,6 +224,26 @@ export class EnvironmentVariables {
   @IsOptional()
   @IsString()
   ENABLE_SWAGGER?: string;
+
+  /**
+   * Explicit opt-in for hosted academic/demo environments (e.g., Render free tier)
+   * where NODE_ENV=production is set while mock Payment/KYC providers remain enabled.
+   */
+  @IsOptional()
+  @Transform(({ obj, value }: { obj?: Record<string, unknown>; value: unknown }) => {
+    const raw = obj?.ALLOW_ACADEMIC_DEMO_MODE ?? value;
+    if (raw === undefined || raw === null || raw === '') {
+      return false;
+    }
+    if (typeof raw === 'boolean') return raw;
+    if (typeof raw === 'string') {
+      const normalized = raw.trim().toLowerCase();
+      return normalized === 'true' || normalized === '1' || normalized === 'yes';
+    }
+    return Boolean(raw);
+  })
+  @IsBoolean()
+  ALLOW_ACADEMIC_DEMO_MODE?: boolean = false;
 
   @IsOptional()
   @Type(() => Number)
@@ -297,15 +321,17 @@ export function validateEnvironment(config: Record<string, unknown>): Environmen
         'SECURITY VIOLATION: FIREBASE_AUTH_MOCK_ENABLED cannot be enabled in production environment.',
       );
     }
-    if (validatedConfig.PAYMENT_PROVIDER === 'mock' || validatedConfig.ACTIVE_PAYMENT_PROVIDER === 'mock') {
-      throw new Error(
-        'PRODUCTION INTEGRITY VIOLATION: Mock payment provider is strictly forbidden in production.',
-      );
-    }
-    if (validatedConfig.KYC_PROVIDER === 'mock' || validatedConfig.ACTIVE_KYC_PROVIDER === 'mock') {
-      throw new Error(
-        'PRODUCTION INTEGRITY VIOLATION: Mock KYC provider is strictly forbidden in production.',
-      );
+    if (!validatedConfig.ALLOW_ACADEMIC_DEMO_MODE) {
+      if (validatedConfig.PAYMENT_PROVIDER === 'mock' || validatedConfig.ACTIVE_PAYMENT_PROVIDER === 'mock') {
+        throw new Error(
+          'PRODUCTION INTEGRITY VIOLATION: Mock payment provider is strictly forbidden in production.',
+        );
+      }
+      if (validatedConfig.KYC_PROVIDER === 'mock' || validatedConfig.ACTIVE_KYC_PROVIDER === 'mock') {
+        throw new Error(
+          'PRODUCTION INTEGRITY VIOLATION: Mock KYC provider is strictly forbidden in production.',
+        );
+      }
     }
     if (validatedConfig.CORS_ORIGINS === '*' || validatedConfig.CORS_ORIGINS.includes('*')) {
       throw new Error(
