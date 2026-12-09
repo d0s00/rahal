@@ -1,0 +1,233 @@
+<svg viewBox="0 0 1430 845" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <filter id="card" x="-4%" y="-4%" width="108%" height="110%">
+        <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.08"/>
+      </filter>
+    </defs>
+
+    <!-- Helper function visually represented via clean entity boxes & relation lines -->
+    <!-- RELATION LINES FIRST (under boxes) -->
+    <!-- User -> KYC (1:1) -->
+    <path d="M 330 110 L 390 110" stroke="#0D9488" stroke-width="2.2" fill="none"/>
+    <text x="360" y="102" text-anchor="middle" fill="#0F766E" font-size="11" font-weight="700">1 : 1</text>
+
+    <!-- User -> Property (1:N) -->
+    <path d="M 330 230 L 390 230 L 390 340 L 420 340" stroke="#2563EB" stroke-width="2.2" fill="none"/>
+    <text x="360" y="222" text-anchor="middle" fill="#1D4ED8" font-size="11" font-weight="700">1 : N (Host)</text>
+
+    <!-- User -> Booking (1:N Guest) -->
+    <path d="M 180 320 L 180 430 L 750 430 L 750 280" stroke="#7C3AED" stroke-width="2.2" fill="none" stroke-dasharray="6,3"/>
+    <text x="450" y="422" text-anchor="middle" fill="#6D28D9" font-size="11" font-weight="700">1 : N (Guest Bookings)</text>
+
+    <!-- Property -> Booking (1:N) -->
+    <path d="M 675 340 L 720 340 L 720 260 L 745 260" stroke="#2563EB" stroke-width="2.2" fill="none"/>
+    <text x="708" y="328" text-anchor="middle" fill="#1D4ED8" font-size="11" font-weight="700">1 : N</text>
+
+    <!-- Property -> PropertyImage / Availability / Comment / Inquiry -->
+    <path d="M 545 535 L 545 595" stroke="#0284C7" stroke-width="2" fill="none"/>
+    <path d="M 480 535 L 480 570 L 210 570 L 210 595" stroke="#0284C7" stroke-width="2" fill="none"/>
+    <path d="M 610 535 L 610 570 L 820 570 L 820 595" stroke="#0284C7" stroke-width="2" fill="none"/>
+
+    <!-- Booking -> DigitalContract (1:1) -->
+    <path d="M 1030 100 L 1110 100" stroke="#059669" stroke-width="2.2" fill="none"/>
+    <text x="1070" y="92" text-anchor="middle" fill="#047857" font-size="11" font-weight="700">1 : 1</text>
+
+    <!-- Booking -> Dispute (1:1) -->
+    <path d="M 1030 220 L 1110 260" stroke="#E11D48" stroke-width="2.2" fill="none"/>
+    <text x="1072" y="232" text-anchor="middle" fill="#BE123C" font-size="11" font-weight="700">1 : 0..1</text>
+
+    <!-- Booking -> DepositClaim (1:1) -->
+    <path d="M 1030 300 L 1070 300 L 1070 430 L 1110 430" stroke="#D97706" stroke-width="2.2" fill="none"/>
+    <text x="1088" y="422" text-anchor="middle" fill="#B45309" font-size="11" font-weight="700">1:0..1</text>
+
+    <!-- Booking -> LedgerEntry (1:N) -->
+    <path d="M 900 390 L 900 455 L 950 455 L 950 595" stroke="#059669" stroke-width="2.2" fill="none"/>
+    <text x="928" y="545" text-anchor="middle" fill="#047857" font-size="11" font-weight="700">1 : N</text>
+
+    <!-- ENTITY 1: users -->
+    <g filter="url(#card)">
+      <rect x="20" y="20" width="310" height="300" rx="10" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="2"/>
+      <rect x="20" y="20" width="310" height="34" rx="10" fill="#1D4ED8"/>
+      <text x="175" y="42" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="800">users (المستخدمون)</text>
+      <text x="34" y="74" fill="#1E3A8A" font-size="12" font-weight="700">PK  id (UUID)</text>
+      <text x="34" y="94" fill="#0F172A" font-size="12">UQ  firebase_uid • email • phone_number</text>
+      <text x="34" y="114" fill="#0F172A" font-size="12">    password_hash • auth_provider</text>
+      <text x="34" y="134" fill="#0F172A" font-size="12">    role (GUEST | HOST | SUPER_ADMIN)</text>
+      <text x="34" y="154" fill="#0F172A" font-size="12">    user_type • gender • trust_score</text>
+      <text x="34" y="174" fill="#059669" font-size="12" font-weight="700">$$  available_wallet_balance (Decimal)</text>
+      <text x="34" y="194" fill="#059669" font-size="12" font-weight="700">$$  escrow_held_balance • withdrawn</text>
+      <text x="34" y="214" fill="#0F172A" font-size="12">    is_kyc_verified • account_status</text>
+      <text x="34" y="234" fill="#0F172A" font-size="12">    preferred_payout_method / handle</text>
+      <text x="34" y="254" fill="#0F172A" font-size="12">    special_case_type / doc_url (CSR)</text>
+      <text x="34" y="274" fill="#64748B" font-size="11.5">    admin_role_tier • admin_permissions</text>
+      <text x="34" y="294" fill="#64748B" font-size="11.5">    created_at • updated_at</text>
+    </g>
+
+    <!-- ENTITY 2: kyc_verifications -->
+    <g filter="url(#card)">
+      <rect x="390" y="20" width="285" height="200" rx="10" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
+      <rect x="390" y="20" width="285" height="34" rx="10" fill="#0D9488"/>
+      <text x="532" y="42" text-anchor="middle" fill="#FFFFFF" font-size="13.5" font-weight="800">kyc_verifications (توثيق الهوية)</text>
+      <text x="404" y="74" fill="#0F766E" font-size="12" font-weight="700">PK  id (UUID)  |  FK,UQ user_id</text>
+      <text x="404" y="94" fill="#BE123C" font-size="12" font-weight="700">UQ  national_id_hash (SHA-256)</text>
+      <text x="404" y="114" fill="#0F172A" font-size="12">    national_id_masked • full_name_on_id</text>
+      <text x="404" y="134" fill="#0F172A" font-size="12">    id_front / id_back / selfie_live_path</text>
+      <text x="404" y="154" fill="#0F172A" font-size="12">    face_match_confidence (Decimal)</text>
+      <text x="404" y="174" fill="#0F172A" font-size="12">    intent_proof_type • ocr_extracted_data</text>
+      <text x="404" y="194" fill="#0F172A" font-size="12">    status (PENDING | VERIFIED | REJECTED)</text>
+    </g>
+
+    <!-- ENTITY 3: properties -->
+    <g filter="url(#card)">
+      <rect x="420" y="250" width="255" height="285" rx="10" fill="#FFFFFF" stroke="#0284C7" stroke-width="2"/>
+      <rect x="420" y="250" width="255" height="34" rx="10" fill="#0284C7"/>
+      <text x="547" y="272" text-anchor="middle" fill="#FFFFFF" font-size="13.5" font-weight="800">properties (الوحدات السكنية)</text>
+      <text x="434" y="304" fill="#0369A1" font-size="12" font-weight="700">PK  id (UUID) | FK host_id</text>
+      <text x="434" y="324" fill="#0F172A" font-size="12">    title • unit_type • rental_mode</text>
+      <text x="434" y="344" fill="#0F172A" font-size="12">    governorate • city • safe_zone</text>
+      <text x="434" y="364" fill="#BE123C" font-size="12" font-weight="700">🔒  exact_lat/lng + encrypted_addr</text>
+      <text x="434" y="384" fill="#0D9488" font-size="12" font-weight="700">🌐  obfuscated_lat/lng (500m Map)</text>
+      <text x="434" y="404" fill="#0F172A" font-size="12">    allowed_gender • target_audience</text>
+      <text x="434" y="424" fill="#0F172A" font-size="12">    nightly_price • security_deposit</text>
+      <text x="434" y="444" fill="#0F172A" font-size="12">    total_rooms • available_rooms</text>
+      <text x="434" y="464" fill="#0F172A" font-size="12">    anti_surveillance_pledge</text>
+      <text x="434" y="484" fill="#0F172A" font-size="12">    amenities • house_rules (JSON)</text>
+      <text x="434" y="504" fill="#0F172A" font-size="12">    is_csr_supported • moderation</text>
+      <text x="434" y="524" fill="#64748B" font-size="11">    7 Composite Indexes for Search</text>
+    </g>
+
+    <!-- ENTITY 4: bookings -->
+    <g filter="url(#card)">
+      <rect x="745" y="20" width="285" height="370" rx="10" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2.5"/>
+      <rect x="745" y="20" width="285" height="34" rx="10" fill="#7C3AED"/>
+      <text x="887" y="42" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="800">bookings (الحجوزات — قلب النظام)</text>
+      <text x="759" y="74" fill="#5B21B6" font-size="12" font-weight="700">PK  id (UUID)</text>
+      <text x="759" y="94" fill="#5B21B6" font-size="12" font-weight="700">FK  property_id • guest_id</text>
+      <text x="759" y="114" fill="#5B21B6" font-size="12">FK  contract_version_id</text>
+      <text x="759" y="134" fill="#0F172A" font-size="12">    check_in_date • check_out_date</text>
+      <text x="759" y="154" fill="#059669" font-size="12" font-weight="700">$$  gross_rent • platform_fee</text>
+      <text x="759" y="174" fill="#059669" font-size="12" font-weight="700">$$  net_host_rent • security_deposit</text>
+      <text x="759" y="194" fill="#D97706" font-size="12" font-weight="700">🔑  check_in_otp • check_in_qr_token</text>
+      <text x="759" y="214" fill="#D97706" font-size="12" font-weight="700">🔑  check_out_otp • check_out_qr_token</text>
+      <text x="759" y="234" fill="#0F172A" font-size="12">    status (8 BookingStatus states)</text>
+      <text x="759" y="254" fill="#0F172A" font-size="12">    rent_escrow_status (5 states)</text>
+      <text x="759" y="274" fill="#0F172A" font-size="12">    deposit_hold_status (5 states)</text>
+      <text x="759" y="294" fill="#0F172A" font-size="12">    host_approval_expires_at</text>
+      <text x="759" y="314" fill="#0F172A" font-size="12">    escrow_release_available_at</text>
+      <text x="759" y="334" fill="#0F172A" font-size="12">    financial_snapshot_json</text>
+      <text x="759" y="354" fill="#0F172A" font-size="12">    legal_terms / owner_rules_snapshot</text>
+      <text x="759" y="374" fill="#64748B" font-size="11">    12 Composite Indexes (Overlap/Escrow)</text>
+    </g>
+
+    <!-- ENTITY 5: digital_contracts -->
+    <g filter="url(#card)">
+      <rect x="1110" y="20" width="300" height="165" rx="10" fill="#FFFFFF" stroke="#059669" stroke-width="2"/>
+      <rect x="1110" y="20" width="300" height="32" rx="10" fill="#059669"/>
+      <text x="1260" y="41" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="800">digital_contracts (العقود الرقمية)</text>
+      <text x="1124" y="72" fill="#065F46" font-size="11.5" font-weight="700">PK id | FK,UQ booking_id | FK template_id</text>
+      <text x="1124" y="92" fill="#BE123C" font-size="12" font-weight="700">🔐 contract_hash_sha256</text>
+      <text x="1124" y="112" fill="#0F172A" font-size="11.5">   guest_signature_hash • host_sig_hash</text>
+      <text x="1124" y="132" fill="#0F172A" font-size="11.5">   legal_text_ar • contract_pdf_url</text>
+      <text x="1124" y="152" fill="#0F172A" font-size="11.5">   guest_ip_address • signed_at</text>
+      <text x="1124" y="172" fill="#64748B" font-size="11">   Linked to contract_templates (Versioned)</text>
+    </g>
+
+    <!-- ENTITY 6: disputes -->
+    <g filter="url(#card)">
+      <rect x="1110" y="202" width="300" height="180" rx="10" fill="#FFFFFF" stroke="#E11D48" stroke-width="2"/>
+      <rect x="1110" y="202" width="300" height="32" rx="10" fill="#E11D48"/>
+      <text x="1260" y="223" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="800">disputes (مركز النزاعات والأدلة)</text>
+      <text x="1124" y="254" fill="#9F1239" font-size="11.5" font-weight="700">PK id | FK,UQ booking_id | FK initiator_id</text>
+      <text x="1124" y="274" fill="#0F172A" font-size="11.5">UQ case_ref • incident_category</text>
+      <text x="1124" y="294" fill="#BE123C" font-size="12" font-weight="700">🔐 evidence_seal_hash / bundle_hash</text>
+      <text x="1124" y="314" fill="#0F172A" font-size="11.5">   evidence_file_hashes (JSON SHA-256)</text>
+      <text x="1124" y="334" fill="#0F172A" font-size="11.5">   official_police_report_number/station</text>
+      <text x="1124" y="354" fill="#0F172A" font-size="11.5">   status • resolution_type • claimed_amt</text>
+      <text x="1124" y="372" fill="#64748B" font-size="11">   FK resolved_by_id (SUPER_ADMIN)</text>
+    </g>
+
+    <!-- ENTITY 7: deposit_claims -->
+    <g filter="url(#card)">
+      <rect x="1110" y="398" width="300" height="125" rx="10" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
+      <rect x="1110" y="398" width="300" height="30" rx="10" fill="#D97706"/>
+      <text x="1260" y="418" text-anchor="middle" fill="#FFFFFF" font-size="12.5" font-weight="800">deposit_claims (مطالبات التأمين)</text>
+      <text x="1124" y="446" fill="#92400E" font-size="11.5" font-weight="700">PK id | FK,UQ booking_id | host/guest</text>
+      <text x="1124" y="466" fill="#0F172A" font-size="11.5">   claimed_amount_egp • resolved_amount</text>
+      <text x="1124" y="486" fill="#0F172A" font-size="11.5">   evidence_photos (JSON) • status</text>
+      <text x="1124" y="506" fill="#64748B" font-size="11">   PENDING | APPROVED | PARTIAL | REJECTED</text>
+    </g>
+
+    <!-- BOTTOM ROW: SUPPORTING & FINANCIAL TABLES (10 Tables grouped cleanly) -->
+    <!-- Group A: Property Sub-tables -->
+    <g filter="url(#card)">
+      <rect x="20" y="595" width="350" height="235" rx="10" fill="#F0F9FF" stroke="#0284C7" stroke-width="1.8"/>
+      <rect x="20" y="595" width="350" height="32" rx="10" fill="#0369A1"/>
+      <text x="195" y="616" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="800">Property Sub-Entities (4 Tables)</text>
+
+      <rect x="34" y="638" width="322" height="42" rx="6" fill="#FFFFFF" stroke="#BAE6FD"/>
+      <text x="44" y="655" fill="#0369A1" font-size="12" font-weight="700">property_images</text>
+      <text x="44" y="671" fill="#475569" font-size="11">FK property_id • image_url • sort_order</text>
+
+      <rect x="34" y="686" width="322" height="42" rx="6" fill="#FFFFFF" stroke="#BAE6FD"/>
+      <text x="44" y="703" fill="#0369A1" font-size="12" font-weight="700">property_availabilities (UQ: property_id, date)</text>
+      <text x="44" y="719" fill="#475569" font-size="11">date • status • locked_until • FK booking_id</text>
+
+      <rect x="34" y="734" width="322" height="42" rx="6" fill="#FFFFFF" stroke="#BAE6FD"/>
+      <text x="44" y="751" fill="#0369A1" font-size="12" font-weight="700">property_comments</text>
+      <text x="44" y="767" fill="#475569" font-size="11">FK property_id • author_id • parent_id • rating</text>
+
+      <rect x="34" y="782" width="322" height="40" rx="6" fill="#FFFFFF" stroke="#BAE6FD"/>
+      <text x="44" y="799" fill="#0369A1" font-size="12" font-weight="700">booking_inquiries (Anti-Leak Chat)</text>
+      <text x="44" y="815" fill="#475569" font-size="11">sender_id • receiver_id • is_sanitized • is_flagged</text>
+    </g>
+
+    <!-- Group B: Financial & Ledger Tables -->
+    <g filter="url(#card)">
+      <rect x="395" y="595" width="485" height="235" rx="10" fill="#ECFDF5" stroke="#059669" stroke-width="1.8"/>
+      <rect x="395" y="595" width="485" height="32" rx="10" fill="#047857"/>
+      <text x="637" y="616" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="800">Financial, Escrow &amp; CSR Tables (4 Tables)</text>
+
+      <rect x="410" y="638" width="455" height="42" rx="6" fill="#FFFFFF" stroke="#A7F3D0"/>
+      <text x="420" y="655" fill="#065F46" font-size="12" font-weight="700">ledger_entries (دفتر الأستاذ المزدوج — 16 LedgerEntryTypes)</text>
+      <text x="420" y="671" fill="#475569" font-size="11">FK user_id • booking_id • direction (DEBIT/CREDIT) • amount_egp • balance_after</text>
+
+      <rect x="410" y="686" width="455" height="42" rx="6" fill="#FFFFFF" stroke="#A7F3D0"/>
+      <text x="420" y="703" fill="#065F46" font-size="12" font-weight="700">payout_requests (سحب أرباح المضيف)</text>
+      <text x="420" y="719" fill="#475569" font-size="11">FK host_id • method (INSTAPAY / VODAFONE_CASH / BANK) • status • receipt_url</text>
+
+      <rect x="410" y="734" width="455" height="42" rx="6" fill="#FFFFFF" stroke="#A7F3D0"/>
+      <text x="420" y="751" fill="#065F46" font-size="12" font-weight="700">wallet_deposit_requests (شحن محفظة النزيل)</text>
+      <text x="420" y="767" fill="#475569" font-size="11">FK user_id • amount_egp • sender_identifier • transaction_ref • processed_by</text>
+
+      <rect x="410" y="782" width="455" height="40" rx="6" fill="#FFFFFF" stroke="#A7F3D0"/>
+      <text x="420" y="799" fill="#065F46" font-size="12" font-weight="700">csr_contributions (مساهمات الدعم الخيري للمرضى والطلاب)</text>
+      <text x="420" y="815" fill="#475569" font-size="11">FK partner_user_id • booking_id • monetary_value • tax_certificate_reference</text>
+    </g>
+
+    <!-- Group C: Governance, Config & System Tables -->
+    <g filter="url(#card)">
+      <rect x="905" y="595" width="505" height="235" rx="10" fill="#F8FAFC" stroke="#475569" stroke-width="1.8"/>
+      <rect x="905" y="595" width="505" height="32" rx="10" fill="#334155"/>
+      <text x="1157" y="616" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="800">Governance, Legal &amp; System Tables (5 Tables)</text>
+
+      <rect x="920" y="638" width="475" height="42" rx="6" fill="#FFFFFF" stroke="#CBD5E1"/>
+      <text x="930" y="655" fill="#1E293B" font-size="12" font-weight="700">contract_templates (إصدارات العقود القانونية)</text>
+      <text x="930" y="671" fill="#475569" font-size="11">UQ version_number • law_reference_ar • content (JSON) • status (ACTIVE/ARCHIVED)</text>
+
+      <rect x="920" y="686" width="475" height="42" rx="6" fill="#FFFFFF" stroke="#CBD5E1"/>
+      <text x="930" y="703" fill="#1E293B" font-size="12" font-weight="700">platform_financial_configs (إعدادات المنصة الحية)</text>
+      <text x="930" y="719" fill="#475569" font-size="11">commission_value • csr_discount • inspection_window_mins • host_approval_timeout</text>
+
+      <rect x="920" y="734" width="232" height="88" rx="6" fill="#FFFFFF" stroke="#CBD5E1"/>
+      <text x="930" y="753" fill="#1E293B" font-size="12" font-weight="700">audit_logs</text>
+      <text x="930" y="771" fill="#475569" font-size="11">FK actor_id • action</text>
+      <text x="930" y="788" fill="#475569" font-size="11">module_name • target_id</text>
+      <text x="930" y="805" fill="#475569" font-size="11">metadata_json (Immutable)</text>
+
+      <rect x="1162" y="734" width="233" height="88" rx="6" fill="#FFFFFF" stroke="#CBD5E1"/>
+      <text x="1172" y="753" fill="#1E293B" font-size="12" font-weight="700">notifications &amp; promo_coupons</text>
+      <text x="1172" y="771" fill="#475569" font-size="11">• notifications (user_id, is_read)</text>
+      <text x="1172" y="788" fill="#475569" font-size="11">• promo_coupons (code, discount,</text>
+      <text x="1172" y="805" fill="#475569" font-size="11">  max_uses, valid_until)</text>
+    </g>
+  </svg>

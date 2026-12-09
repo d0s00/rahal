@@ -1,0 +1,92 @@
+<svg viewBox="0 0 1330 740" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arr4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155" />
+      </marker>
+      <marker id="arr4-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669" />
+      </marker>
+      <marker id="arr4-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626" />
+      </marker>
+      <filter id="sh4" x="-4%" y="-4%" width="108%" height="112%">
+        <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.08"/>
+      </filter>
+    </defs>
+
+    <!-- START OVAL -->
+    <rect x="530" y="10" width="270" height="46" rx="23" fill="#0F172A" filter="url(#sh4)"/>
+    <text x="665" y="39" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="800">بداية: الطالب يختار الوحدة والتواريخ</text>
+    <line x1="665" y1="56" x2="665" y2="88" stroke="#334155" stroke-width="2.5" marker-end="url(#arr4)"/>
+
+    <!-- STEP 1: ACID LOCK + VALIDATION -->
+    <rect x="430" y="90" width="470" height="66" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="2" filter="url(#sh4)"/>
+    <text x="665" y="116" text-anchor="middle" fill="#1E40AF" font-size="14" font-weight="800">1. معاملة ACID + قفل التواريخ المؤقت (30 دقيقة) وفحص الـ KYC</text>
+    <text x="665" y="140" text-anchor="middle" fill="#334155" font-size="12">منع الحجز المزدوج (Unique Constraint) • التحقق من النوع المسموح • فحص رصيد 402</text>
+    <line x1="665" y1="156" x2="665" y2="188" stroke="#334155" stroke-width="2.5" marker-end="url(#arr4)"/>
+
+    <!-- STEP 2: AWAITING HOST APPROVAL -->
+    <rect x="430" y="190" width="470" height="66" rx="10" fill="#FFFBEB" stroke="#D97706" stroke-width="2" filter="url(#sh4)"/>
+    <text x="665" y="216" text-anchor="middle" fill="#92400E" font-size="14" font-weight="800">2. حالة الحجز: AWAITING_HOST_APPROVAL</text>
+    <text x="665" y="240" text-anchor="middle" fill="#334155" font-size="12">تجميد الإيجار + التأمين في Escrow (AUTHORIZED_HOLD) • مراقبة مهلة 30 دقيقة تلقائياً</text>
+    <line x1="665" y1="256" x2="665" y2="288" stroke="#334155" stroke-width="2.5" marker-end="url(#arr4)"/>
+
+    <!-- DECISION 1: HOST APPROVES? -->
+    <polygon points="665,290 835,340 665,390 495,340" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2.5" filter="url(#sh4)"/>
+    <text x="665" y="336" text-anchor="middle" fill="#5B21B6" font-size="13.5" font-weight="800">هل وافق المضيف</text>
+    <text x="665" y="355" text-anchor="middle" fill="#5B21B6" font-size="12.5" font-weight="700">خلال المهلة؟</text>
+
+    <!-- NO BRANCH (LEFT) -->
+    <line x1="495" y1="340" x2="310" y2="340" stroke="#DC2626" stroke-width="2.5" marker-end="url(#arr4-r)"/>
+    <text x="415" y="330" text-anchor="middle" fill="#DC2626" font-size="12" font-weight="800">لا / انتهاء المهلة</text>
+    <rect x="35" y="302" width="272" height="76" rx="10" fill="#FEF2F2" stroke="#DC2626" stroke-width="2" filter="url(#sh4)"/>
+    <text x="171" y="330" text-anchor="middle" fill="#991B1B" font-size="13.5" font-weight="800">CANCELLED / EXPIRED</text>
+    <text x="171" y="352" text-anchor="middle" fill="#7F1D1D" font-size="12">إرجاع كامل المبلغ للمحفظة تلقائياً</text>
+    <text x="171" y="369" text-anchor="middle" fill="#7F1D1D" font-size="11">فك حجز التواريخ (HOLD_VOID)</text>
+
+    <!-- YES BRANCH (DOWN) -->
+    <line x1="665" y1="390" x2="665" y2="426" stroke="#059669" stroke-width="2.5" marker-end="url(#arr4-g)"/>
+    <text x="698" y="413" text-anchor="start" fill="#059669" font-size="12" font-weight="800">نعم (موافقة)</text>
+
+    <!-- STEP 3: CONFIRMED + CONTRACT + EXACT LOCATION -->
+    <rect x="410" y="428" width="510" height="72" rx="10" fill="#ECFDF5" stroke="#059669" stroke-width="2" filter="url(#sh4)"/>
+    <text x="665" y="454" text-anchor="middle" fill="#065F46" font-size="14" font-weight="800">3. CONFIRMED — توليد العقد الرقمي (SHA-256) وكشف العنوان الدقيق</text>
+    <text x="665" y="476" text-anchor="middle" fill="#047857" font-size="12">تحويل المبلغ إلى CAPTURED_IN_ESCROW • توليد Live QR Code و Check-in OTP للطالب</text>
+    <text x="665" y="492" text-anchor="middle" fill="#047857" font-size="11.5">كشف exactLat/exactLng وفك تشفير العنوان للنزيل فقط</text>
+    <line x1="665" y1="500" x2="665" y2="532" stroke="#334155" stroke-width="2.5" marker-end="url(#arr4)"/>
+
+    <!-- DECISION 2: CHECK-IN HANDSHAKE -->
+    <polygon points="665,534 855,584 665,634 475,584" fill="#FFFFFF" stroke="#0D9488" stroke-width="2.5" filter="url(#sh4)"/>
+    <text x="665" y="579" text-anchor="middle" fill="#0F766E" font-size="13.5" font-weight="800">مصافحة الاستلام (Check-in)</text>
+    <text x="665" y="598" text-anchor="middle" fill="#0F766E" font-size="12" font-weight="700">مسح Live QR أو OTP + مطابقة الوحدة؟</text>
+
+    <!-- DISPUTE BRANCH (LEFT) -->
+    <line x1="475" y1="584" x2="310" y2="584" stroke="#DC2626" stroke-width="2.5" marker-end="url(#arr4-r)"/>
+    <text x="395" y="574" text-anchor="middle" fill="#DC2626" font-size="12" font-weight="800">مشكلة / بلاغ نزاع</text>
+    <rect x="35" y="538" width="272" height="92" rx="10" fill="#FFF1F2" stroke="#E11D48" stroke-width="2" filter="url(#sh4)"/>
+    <text x="171" y="564" text-anchor="middle" fill="#9F1239" font-size="13.5" font-weight="800">DISPUTED (تجميد الضمان)</text>
+    <text x="171" y="586" text-anchor="middle" fill="#881337" font-size="11.5">FROZEN_FOR_DISPUTE</text>
+    <text x="171" y="604" text-anchor="middle" fill="#881337" font-size="11.5">توليد ملف أدلة جنائية SHA-256</text>
+    <text x="171" y="621" text-anchor="middle" fill="#881337" font-size="11.5">تحكيم الإدارة (استرداد / تقسيم / إفراج)</text>
+
+    <!-- SUCCESS BRANCH (RIGHT) -->
+    <line x1="855" y1="584" x2="980" y2="584" stroke="#059669" stroke-width="2.5" marker-end="url(#arr4-g)"/>
+    <text x="917" y="574" text-anchor="middle" fill="#059669" font-size="12" font-weight="800">تم الاستلام</text>
+
+    <!-- STEP 4: CHECKED_IN -> COMPLETED -->
+    <rect x="983" y="428" width="322" height="202" rx="12" fill="#ECFDF5" stroke="#059669" stroke-width="2.5" filter="url(#sh4)"/>
+    <text x="1144" y="456" text-anchor="middle" fill="#065F46" font-size="14" font-weight="800">4. CHECKED_IN → COMPLETED</text>
+    <line x1="1005" y1="468" x2="1283" y2="468" stroke="#A7F3D0" stroke-width="1.5"/>
+    <text x="1144" y="492" text-anchor="middle" fill="#0F172A" font-size="12" font-weight="700">✓ إفراج الإيجار الصافي لمحفظة المضيف</text>
+    <text x="1144" y="512" text-anchor="middle" fill="#475569" font-size="11.5">(RELEASED_TO_HOST + عمولة المنصة)</text>
+    <text x="1144" y="538" text-anchor="middle" fill="#0F172A" font-size="12" font-weight="700">✓ عند المغادرة (Check-out QR):</text>
+    <text x="1144" y="558" text-anchor="middle" fill="#475569" font-size="11.5">مهلة فحص الوحدة (Inspection Window)</text>
+    <text x="1144" y="582" text-anchor="middle" fill="#0F172A" font-size="12" font-weight="700">✓ إذا لم توجد أضرار:</text>
+    <text x="1144" y="602" text-anchor="middle" fill="#059669" font-size="12" font-weight="800">رد مبلغ التأمين تلقائياً للطالب (AUTO_RELEASED)</text>
+    <text x="1144" y="620" text-anchor="middle" fill="#64748B" font-size="11">قيد مزدوج في LedgerEntry + سحب عبر InstaPay</text>
+
+    <!-- END OVAL -->
+    <rect x="520" y="672" width="290" height="44" rx="22" fill="#0F766E" filter="url(#sh4)"/>
+    <text x="665" y="700" text-anchor="middle" fill="#FFFFFF" font-size="13.5" font-weight="800">نهاية: إغلاق الحجز وتحديث Trust Score</text>
+    <path d="M 1144 630 L 1144 694 L 810 694" stroke="#059669" stroke-width="2.5" fill="none" marker-end="url(#arr4-g)"/>
+  </svg>

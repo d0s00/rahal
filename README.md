@@ -127,6 +127,12 @@ npm run start:dev
 
 ---
 
+## Project Encyclopedia & Study Guide
+
+A complete Arabic architecture encyclopedia, Viva Q&A bank (50 questions), 9 system/ER/sequence diagrams, and an interactive presentation are available in [`00_PROJECT_COMPLETE_ENCYCLOPEDIA/00_START_HERE_ROADMAP.md`](00_PROJECT_COMPLETE_ENCYCLOPEDIA/00_START_HERE_ROADMAP.md).
+
+---
+
 ## API Documentation (Swagger / OpenAPI 3.0 & Postman)
 
 Full bilingual (Arabic + English) API documentation covering all **122 endpoints** across 12 modules is maintained in [`docs/api/`](docs/api/README.md):

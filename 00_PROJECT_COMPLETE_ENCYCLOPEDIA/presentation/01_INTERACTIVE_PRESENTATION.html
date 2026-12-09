@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>رحال (Rahal) — العرض التقديمي التفاعلي الكامل لمشروع التخرج</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #0284C7;
+      --primary-dark: #0369A1;
+      --navy: #0B1120;
+      --slate: #64748B;
+      --bg: #F8FAFC;
+      --emerald: #059669;
+      --amber: #D97706;
+      --rose: #E11D48;
+      --ice: #F0F9FF;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      background: #0B1120;
+      color: #0F172A;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    /* Top Toolbar */
+    .toolbar {
+      height: 54px;
+      background: rgba(15, 23, 42, 0.95);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.2);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      font-size: 13px;
+      z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; }
+    .brand .pill {
+      background: linear-gradient(135deg, #0EA5E9, #059669);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+    }
+    .controls { display: flex; align-items: center; gap: 8px; }
+    .btn {
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.18);
+      padding: 6px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 12px;
+      transition: all 0.15s;
+    }
+    .btn:hover { background: var(--primary); border-color: var(--primary); }
+    .btn.active { background: var(--emerald); border-color: var(--emerald); }
+    .progress-bar {
+      height: 4px;
+      background: rgba(255,255,255,0.1);
+      width: 100%;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #38BDF8, #059669);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    /* Slide Viewport */
+    .stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      overflow: hidden;
+    }
+    .slide {
+      display: none;
+      width: 100%;
+      max-width: 1220px;
+      height: 100%;
+      max-height: 760px;
+      background: var(--bg);
+      border-radius: 24px;
+      padding: 34px 44px;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.45);
+      overflow-y: auto;
+      position: relative;
+      animation: fadeIn 0.32s ease;
+    }
+    .slide.active { display: flex; flex-direction: column; justify-content: space-between; }
+    .slide.dark {
+      background: linear-gradient(135deg, #0B1120 0%, #0C4A6E 60%, #0369A1 100%);
+      color: #fff;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .slide-tag {
+      display: inline-block;
+      background: var(--ice);
+      color: var(--primary-dark);
+      border: 1px solid #BAE6FD;
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+    .slide.dark .slide-tag {
+      background: rgba(255,255,255,0.14);
+      color: #BAE6FD;
+      border-color: rgba(255,255,255,0.28);
+    }
+    h1 { font-size: 40px; font-weight: 900; line-height: 1.25; margin-bottom: 12px; }
+    h2 { font-size: 28px; font-weight: 900; color: #0F172A; margin-bottom: 14px; }
+    .slide.dark h2 { color: #fff; }
+    .subtitle { font-size: 16px; color: var(--slate); line-height: 1.7; max-width: 850px; }
+    .slide.dark .subtitle { color: #E0F2FE; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 14px; }
+    .card {
+      background: #fff;
+      border: 1px solid #E2E8F0;
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
+    }
+    .slide.dark .card {
+      background: rgba(255,255,255,0.09);
+      border-color: rgba(255,255,255,0.16);
+      color: #fff;
+    }
+    .card h3 { font-size: 16px; font-weight: 800; margin-bottom: 8px; color: var(--primary-dark); }
+    .slide.dark .card h3 { color: #7DD3FC; }
+    .card p, .card li { font-size: 13.5px; line-height: 1.65; color: #334155; }
+    .slide.dark .card p, .slide.dark .card li { color: #E2E8F0; }
+    ul { padding-right: 18px; }
+    .stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 20px; }
+    .stat {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+    }
+    .stat .num { font-size: 30px; font-weight: 900; color: #38BDF8; }
+    .stat .lbl { font-size: 12.5px; color: #E0F2FE; margin-top: 4px; }
+    .diagram-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 8px;
+      min-height: 0;
+    }
+    .diagram-wrap img {
+      max-width: 100%;
+      max-height: 510px;
+      border-radius: 16px;
+      border: 2px solid #BAE6FD;
+      box-shadow: 0 14px 36px rgba(2,132,199,0.15);
+      object-fit: contain;
+    }
+    .code-pill {
+      display: inline-block;
+      background: #E0F2FE;
+      color: #0369A1;
+      font-family: Consolas, monospace;
+      font-size: 12px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      direction: ltr;
+    }
+    .badge-green { color: var(--emerald); font-weight: 800; }
+    .badge-red { color: var(--rose); font-weight: 800; }
+
+    /* Speaker Notes Drawer */
+    .notes-panel {
+      display: none;
+      background: #FEF3C7;
+      border-top: 3px solid var(--amber);
+      color: #78350F;
+      padding: 12px 24px;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .notes-panel.open { display: block; }
+    .footer-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(148,163,184,0.25);
+      font-size: 12px;
+      color: var(--slate);
+    }
+    .slide.dark .footer-meta { color: #BAE6FD; }
+    @media (max-width: 900px) {
+      .grid-2, .grid-3, .stat-row { grid-template-columns: 1fr; }
+      .slide { padding: 20px; }
+      h1 { font-size: 26px; }
+      h2 { font-size: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <div class="brand">
+      <span>🏠 رحال (Rahal)</span>
+      <span class="pill">Graduation Project Presentation</span>
+      <span id="counter" style="opacity:0.8; font-weight:600;">1 / 12</span>
+    </div>
+    <div class="controls">
+      <button class="btn" onclick="prevSlide()">السابق →</button>
+      <button class="btn" onclick="nextSlide()">← التالي</button>
+      <button class="btn" id="autoBtn" onclick="toggleAutoPlay()">▶ تشغيل تلقائي (وضع فيديو)</button>
+      <button class="btn" id="notesBtn" onclick="toggleNotes()">📝 كلام المتحدث (Notes)</button>
+      <button class="btn" onclick="toggleFull()">⛶ ملء الشاشة</button>
+    </div>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+
+  <div class="stage">
+    <!-- SLIDE 1: COVER -->
+    <section class="slide dark active" data-notes="أهلاً بكم يا دكاترة. نقدم لكم اليوم مشروع تخرجنا (رحال - Rahal)، منصة مصرية شاملة وموثقة لسكن طلاب الجامعات والمرضى المغتربين. مشروعنا ليس مجرد تطبيق حجز، بل منظومة ثقة قانونية ومالية متكاملة تعمل على Android و Web و Windows من قاعدة كود واحدة.">
+      <div>
+        <span class="slide-tag">جامعة برج العرب التكنولوجية (BATU) — مشروع التخرج</span>
+        <h1>منصة رحال (Rahal) 🏠🛡️</h1>
+        <p class="subtitle">
+          المنصة المصرية الموثقة لسكن <strong>طلاب الجامعات</strong> و<strong>المرضى ومرافقي المستشفيات</strong> — بالضمان المالي (<span class="code-pill">Escrow</span>)، وتوثيق الهوية (<span class="code-pill">KYC</span>)، والعقود الإلكترونية وفق <strong>القانون رقم ٤ لسنة ١٩٩٦</strong>، ومصافحة الاستلام الحية بالـ <span class="code-pill">QR / OTP</span>.
+        </p>
+        <div class="stat-row">
+          <div class="stat"><div class="num">60</div><div class="lbl">ملف Dart (Flutter RTL)<br/>11 Cubit + 11 Repository</div></div>
+          <div class="stat"><div class="num">46</div><div class="lbl">ملف TypeScript (NestJS)<br/>16 Controller / 122 API</div></div>
+          <div class="stat"><div class="num">20</div><div class="lbl">جدول PostgreSQL (Prisma)<br/>21 Enum + 6 Migrations</div></div>
+          <div class="stat"><div class="num">7</div><div class="lbl">طبقات أمان تشفيرية<br/>AES-256 + scrypt + SHA-256</div></div>
+        </div>
+      </div>
+      <div class="footer-meta">
+        <span>Flutter 3 + Cubit + Dio • NestJS 10 + Prisma + PostgreSQL • Firebase Auth</span>
+        <span>استخدم أسهم الكيبورد ← و → للتنقل</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: THE PROBLEM -->
+    <section class="slide" data-notes="المشكلة الحقيقية اللي بنحلها بتحصل كل يوم لملايين الطلاب والأسر في مصر: طالب جاي يمتحن في BATU أو أم جاية مع طفلها مستشفى 57357، قدامها يا إما جروبات فيسبوك فيها نصب عربون وغياب عقود، يا إما Airbnb بأسعار سياحية بالدولار لا تناسب مجتمعنا ولا توفر حماية قانونية مصرية.">
+      <div>
+        <span class="slide-tag">01 • لماذا وُجد "رحال"؟</span>
+        <h2>المشكلة الحقيقية في السوق المصري 🎯</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3 class="badge-red">❌ فشل جروبات فيسبوك والسماسرة</h3>
+            <ul>
+              <li><strong>نصب العربون:</strong> تحويل مبالغ على محافظ إلكترونية ثم اختفاء السمسار.</li>
+              <li><strong>غياب الهوية:</strong> لا المالك يعرف المستأجر ولا الطالبة تعرف المالك.</li>
+              <li><strong>صفر عقود قانونية:</strong> ضياع مبلغ التأمين عند المغادرة بلا دليل.</li>
+              <li><strong>أزمة الخصوصية:</strong> كشف العناوين وأرقام الهواتف للجميع عشوائياً.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3 class="badge-red">❌ فشل المنصات العالمية (Airbnb / Booking)</h3>
+            <ul>
+              <li><strong>أسعار سياحية بالدولار</strong> لا تناسب ميزانية طالب (120–350 ج.م/الليلة).</li>
+              <li><strong>لا تدعم التأجير المرن المصري:</strong> غرفة مشتركة/سرير، وضوابط النوع (<span class="code-pill">female_only</span> / <span class="code-pill">families_only</span>).</li>
+              <li><strong>لا تصدر عقوداً بقانون ٤ لسنة ١٩٩٦</strong> ولا تقارير شرطة جنائية.</li>
+              <li><strong>لا تدعم InstaPay ولا خصومات CSR الخيرية</strong> لمرضى 57357 ومعهد الأورام.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="footer-meta"><span>رحال — حل مصري حقيقي لمشكلة يومية حقيقية</span><span>شريحة 2 / 12</span></div>
+    </section>
+
+    <!-- SLIDE 3: OUR SOLUTION -->
+    <section class="slide" data-notes="الحل في رحال مبني على 6 ركائز قوية: خصوصية كاملة بدائرة 500م وعنوان مشفر AES-256، ضمان مالي Escrow مع حصول المضيف على 100% من سعر الليلة وخصم CSR 35% للمرضى، عقد PDF عربي ببصمة SHA-256، شات معقّم يمنع التحايل، ومصافحة QR حية.">
+      <div>
+        <span class="slide-tag">02 • الحل وميزات المركز الأول</span>
+        <h2>لماذا يستحق "رحال" المركز الأول؟ 🏆</h2>
+        <div class="grid-3">
+          <div class="card">
+            <h3>🔒 خصوصية الخريطة والعنوان</h3>
+            <p>دائرة نطاق آمن <strong>500 متر</strong> بإحداثيات مموهة قبل الحجز، وعنوان دقيق مشفر بـ <span class="code-pill">AES-256-GCM</span> لا يُفتح إلا بعد تأكيد الحجز.</p>
+          </div>
+          <div class="card">
+            <h3>💰 ضمان مالي (Escrow) + CSR</h3>
+            <p>تجميد الإيجار والتأمين بدفتر أستاذ (<span class="code-pill">LedgerEntry</span>)، حصول المضيف على <strong>100%</strong> من الإيجار، وخصم <strong>35%</strong> من العمولة لوحدات المرضى.</p>
+          </div>
+          <div class="card">
+            <h3>📄 عقد قانون ٤/١٩٩٦ + SHA-256</h3>
+            <p>توليد فوري لعقد PDF عربي بـ <span class="code-pill">PDFKit</span> مع بصمة رقمية <span class="code-pill">SHA-256</span> قابلة للتحقق في مركز التحقق التشفيري.</p>
+          </div>
+          <div class="card">
+            <h3>📲 مصافحة QR / OTP الحية</h3>
+            <p>توثيق استلام ومغادرة الشقة بمسح <span class="code-pill">QR Code</span> (أو OTP من 6 أرقام)، ونافذة فحص تلفيات <strong>120 دقيقة</strong>.</p>
+          </div>
+          <div class="card">
+            <h3>💬 شات معقّم ضد التحايل</h3>
+            <p>رصد وحجب فوري لأرقام الهواتف (حتى المكتوبة بالحروف مثل «زيرو عشرة»!) وروابط واتساب وانستاباي قبل الحجز.</p>
+          </div>
+          <div class="card">
+            <h3>⚖️ نزاعات + ملف محضر شرطة</h3>
+            <p>أدلة النزاع محمية بـ <span class="code-pill">403</span> في <span class="code-pill">private_storage</span> وتصدير فوري لـ <strong>Police Report Kit PDF</strong>.</p>
+          </div>
+        </div>
+      </div>
+      <div class="footer-meta"><span>الانتقال من تطبيق CRUD تقليدي إلى منظومة FinTech + PropTech</span><span>شريحة 3 / 12</span></div>
+    </section>
+
+    <!-- SLIDE 4: SYSTEM ARCHITECTURE IMAGE -->
+    <section class="slide" data-notes="هذه الخريطة المعمارية الكاملة للنظام. على اليسار تطبيق Flutter متعدد المنصات بـ 11 Cubit و 11 Repository و DioClient بـ 3 معترضات. في المنتصف سيرفر NestJS بـ 5 حراس أمان و 16 Controller و 122 Endpoint و PDFKit. على اليمين PostgreSQL عبر Prisma وفصل تام بين التخزين العام والخاص بدون Redis أو Docker.">
+      <div>
+        <span class="slide-tag">03 • المعمارية الشاملة للنظام</span>
+        <h2>خريطة النظام الكاملة (Full-Stack System Architecture) 🏗️</h2>
+      </div>
+      <div class="diagram-wrap">
+        <img src="../diagrams/infographic_01_system_architecture.jpg" alt="Rahal Full-Stack System Architecture" />
+      </div>
+      <div class="footer-meta"><span>Flutter (Android/Web/Windows) ↔ NestJS REST API (/api/v1) ↔ PostgreSQL + Prisma</span><span>شريحة 4 / 12</span></div>
+    </section>
+
+    <!-- SLIDE 5: 6-MEMBER ARCHITECTURE IMAGE -->
+    <section class="slide" data-notes="أقوى قرار تنظيمي في فريقنا هو المعمارية المتماثلة 1-إلى-1 لـ 6 أعضاء: كل عضو يملك مجلداً بنفس الاسم في Flutter وفي Backend، مما منع تعارض الكود وجعل كل عضو مهندس Full-Stack لميزته.">
+      <div>
+        <span class="slide-tag">04 • تنظيم الفريق والمعمارية النظيفة</span>
+        <h2>التقسيم المتماثل للـ 6 أعضاء (Symmetric Clean Architecture) 🧩</h2>
+      </div>
+      <div class="diagram-wrap">
+        <img src="../diagrams/infographic_02_6_member_architecture.jpg" alt="Rahal 6-Member Symmetric Clean Architecture" />
+      </div>
+      <div class="footer-meta"><span>كل عضو يملك موديول Full-Stack من الشاشة حتى الجدول في قاعدة البيانات</span><span>شريحة 5 / 12</span></div>
+    </section>
+
+    <!-- SLIDE 6: TECH STACK -->
+    <section class="slide" data-notes="اخترنا كل تقنية لسبب هندسي ملموس: Flutter لكود واحد على 3 منصات ودعم RTL مثالي، Cubit لحالات خماسية متوقعة بدون تعقيد، NestJS للمعمارية المعيارية وحماية ValidationPipe، و PostgreSQL + Prisma لضمان المعاملات المالية ACID.">
+      <div>
+        <span class="slide-tag">05 • اختيار التقنيات ولماذا؟</span>
+        <h2>المكدس التقني (Tech Stack Decisions) ⚙️</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3>📱 طبقة العميل (Flutter + Dart 3.13.5)</h3>
+            <ul>
+              <li><span class="code-pill">flutter_bloc (Cubit)</span>: آلة حالات خماسية (Initial/Loading/Success/Empty/Error) + Dart 3 <span class="code-pill">sealed class</span>.</li>
+              <li><span class="code-pill">Dio</span>: 3 معترضات (USB Auto-Fallback + AuthInterceptor + ErrorInterceptor بالعربية).</li>
+              <li><span class="code-pill">flutter_secure_storage</span>: حفظ JWT مشفر بـ Keystore/Keychain.</li>
+              <li><span class="code-pill">flutter_map</span> + <span class="code-pill">mobile_scanner</span> + <span class="code-pill">qr_flutter</span> + <span class="code-pill">Firebase Auth</span>.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>🖥️ طبقة الخادم والبيانات (NestJS 10 + PostgreSQL)</h3>
+            <ul>
+              <li><span class="code-pill">NestJS + TypeScript</span>: حقن اعتماديات (DI)، حراس أمان، <span class="code-pill">Swagger /api/v1/docs</span>.</li>
+              <li><span class="code-pill">PostgreSQL 15/16 + Prisma ORM</span>: معاملات <span class="code-pill">ACID $transaction</span> وحماية 100% من SQL Injection.</li>
+              <li><span class="code-pill">Node crypto</span>: <span class="code-pill">scrypt</span> + <span class="code-pill">AES-256-GCM</span> + <span class="code-pill">HMAC-SHA256</span> + <span class="code-pill">SHA-256</span>.</li>
+              <li><span class="code-pill">PDFKit + Arabic TTF</span> + مشغّل محلي بضغطة زر <span class="code-pill">start-rahal.bat</span>.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="footer-meta"><span>تبرير كامل ومقارنات مع المنافسين في ملف 02_ARCHITECTURE_AND_TECH_STACK.md</span><span>شريحة 6 / 12</span></div>
+    </section>
+
+    <!-- SLIDE 7: BOOKING & ESCROW LIFECYCLE IMAGE -->
+    <section class="slide" data-notes="هنا نشاهد أهم رحلة في المشروع من 6 خطوات: بحث بالخريطة المموهة ← طلب حجز بقفل مؤقت 30 دقيقة وتجميد الضمان ← موافقة المضيف وفتح العنوان وتوليد عقد PDF ← مصافحة QR للدخول ← مصافحة الخروج ونافذة فحص 120 دقيقة ← تسوية مالية ورد التأمين أو تجميد للنزاع.">
+      <div>
+        <span class="slide-tag">06 • دورة الحجز والضمان المالي</span>
+        <h2>رحلة الحجز، الضمان المالي (Escrow)، ومصافحة الـ QR 🔄</h2>
+      </div>
+      <div class="diagram-wrap">
+        <img src="../diagrams/infographic_03_booking_escrow_lifecycle.jpg" alt="Booking Escrow & QR Handover Lifecycle" />
+      </div>
+      <div class="footer-meta"><span>8 حالات BookingStatus + 5 حالات RentEscrowStatus + 5 حالات DepositHoldStatus</span><span>شريحة 7 / 12</span></div>
+    </section>
+
+    <!-- SLIDE 8: SECURITY ARCHITECTURE IMAGE -->
+    <section class="slide dark" data-notes="الأمان في رحال ليس إضافة متأخرة بل مبني في كل طبقة (Zero-Trust): من Keystore على الموبايل، لتوكن HS256 مع TokenRevocation عند الخروج، لكلمات سر scrypt بملح فريد، لتشفير العناوين بـ AES-256-GCM، لبصمات SHA-256، لـ 4 رتب إدارية بـ 8 صلاحيات، ومنع الوصول العام لأدلة النزاعات بـ 403.">
+      <div>
+        <span class="slide-tag">07 • التدقيق الأمني الشامل</span>
+        <h2>درع الأمان ذو الـ 7 طبقات (Zero-Trust Security Architecture) 🛡️</h2>
+      </div>
+      <div class="diagram-wrap">
+        <img src="../diagrams/infographic_04_security_layers_shield.jpg" alt="Rahal 7-Layer Zero-Trust Security Architecture" />
+      </div>
+      <div class="footer-meta"><span>+ 3 مجموعات اختبارات أمنية آلية بـ Jest + Fail-Fast Env Validation</span><span>شريحة 8 / 12</span></div>
+    </section>
+
+    <!-- SLIDE 9: STATE MANAGEMENT & CONCURRENCY -->
+    <section class="slide" data-notes="في Flutter لم نستخدم Cubit بشكل سطحي بل أضفنا 6 دفاعات هندسية حقيقية: منع emit بعد close، منع سباق نتائج البحث بـ _requestToken، تحديث متفائل للإشعارات مع Rollback، أقفال منع النقر المزدوج، عزل الجلسات بـ ValueKey، وتحميل متوازٍ حسب الصلاحيات في AdminCubit.">
+      <div>
+        <span class="slide-tag">08 • إتقان Flutter وإدارة الحالة</span>
+        <h2>هندسة إدارة الحالة والأداء في Flutter (11 Cubits) 🧠</h2>
+        <div class="grid-3">
+          <div class="card">
+            <h3>🛡️ حماية الذاكرة (`isClosed`)</h3>
+            <p>كل الـ 11 Cubit تتحقق من <span class="code-pill">!isClosed</span> قبل كل <span class="code-pill">emit</span> وتُغلق صراحةً في <span class="code-pill">main.dart dispose()</span>.</p>
+          </div>
+          <div class="card">
+            <h3>⚡ منع سباق البحث (`_requestToken`)</h3>
+            <p>في <span class="code-pill">PropertyCubit</span> يُتجاهل أي رد API متأخر عند الكتابة السريعة لضمان دقة النتائج.</p>
+          </div>
+          <div class="card">
+            <h3>🔄 تحديث متفائل (Optimistic UI)</h3>
+            <p>في <span class="code-pill">NotificationCubit</span>: قراءة الإشعار تتحدث لحظياً وتعمل Rollback لو فشل السيرفر، مع Polling كل 20 ثانية.</p>
+          </div>
+          <div class="card">
+            <h3>🔒 منع النقر المزدوج</h3>
+            <p>أقفال <span class="code-pill">_isSubmitting</span> / <span class="code-pill">_isMutating</span> تمنع تكرار الحجز أو السحب أو الإيداع.</p>
+          </div>
+          <div class="card">
+            <h3>🧹 عزل الجلسات التام</h3>
+            <p>عند الخروج يصفر <span class="code-pill">_AuthGate</span> 7 Cubits ويستخدم <span class="code-pill">ValueKey(user.id)</span> على <span class="code-pill">MainLayout</span>.</p>
+          </div>
+          <div class="card">
+            <h3>📱 ذكاء اتصال USB التلقائي</h3>
+            <p>يتحول <span class="code-pill">DioClient</span> تلقائياً من <span class="code-pill">10.0.2.2</span> إلى <span class="code-pill">127.0.0.1</span> للهواتف الموصلة بـ USB!</p>
+          </div>
+        </div>
+      </div>
+      <div class="footer-meta"><span>كل التفاصيل في 03_FLUTTER_COMPLETE_GUIDE.md</span><span>شريحة 9 / 12</span></div>
+    </section>
+
+    <!-- SLIDE 10: DATABASE & ADMIN GOVERNANCE -->
+    <section class="slide" data-notes="قاعدة البيانات PostgreSQL فيها 20 جدولاً مترابطاً بالكامل و 21 Enum و 6 Migrations موثقة. ولوحة الإدارة تعتمد على 4 رتب و 8 صلاحيات تفصيلية يفحصها AdminRoleGuard بتعقيد O(1) مع سجل تدقيق كامل AuditLog.">
+      <div>
+        <span class="slide-tag">09 • قاعدة البيانات والحوكمة الإدارية</span>
+        <h2>PostgreSQL (20 جدولاً) وحوكمة الإدارة (4-Tier RBAC) 🗄️👑</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3>🗄️ أهم مجموعات الجداول (Prisma Schema)</h3>
+            <ul>
+              <li><strong>الهوية والتوثيق:</strong> <span class="code-pill">User</span>, <span class="code-pill">KycVerification</span></li>
+              <li><strong>العقارات والاستكشاف:</strong> <span class="code-pill">Property</span>, <span class="code-pill">PropertyImage</span>, <span class="code-pill">PropertyAvailability</span>, <span class="code-pill">PropertyComment</span></li>
+              <li><strong>الحجز والعقود:</strong> <span class="code-pill">Booking</span>, <span class="code-pill">DigitalContract</span>, <span class="code-pill">ContractTemplate</span>, <span class="code-pill">BookingInquiry</span></li>
+              <li><strong>المالية والنزاعات:</strong> <span class="code-pill">LedgerEntry</span>, <span class="code-pill">WalletDepositRequest</span>, <span class="code-pill">PayoutRequest</span>, <span class="code-pill">DepositClaim</span>, <span class="code-pill">Dispute</span>, <span class="code-pill">CsrContribution</span></li>
+              <li><strong>الحوكمة:</strong> <span class="code-pill">PlatformFinancialConfig</span>, <span class="code-pill">PromoCoupon</span>, <span class="code-pill">Notification</span>, <span class="code-pill">AuditLog</span></li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>👑 4 رتب إدارية + 8 صلاحيات فردية</h3>
+            <ul>
+              <li><span class="code-pill">super_admin</span>: صلاحيات كاملة + إدارة طاقم الإدارة وإصدارات العقود.</li>
+              <li><span class="code-pill">finance_admin</span>: الخزينة، الشحن، السحب، الكوبونات، السياسات المالية.</li>
+              <li><span class="code-pill">trust_safety_admin</span>: المستخدمين، KYC، العقارات، النزاعات، الشات المبلّغ.</li>
+              <li><span class="code-pill">ops_moderator</span>: مراجعة الإعلانات وبث الإشعارات.</li>
+              <li class="badge-green" style="margin-top:8px;">✓ يمكن للـ Super Admin فتح/قفل أي صلاحية فردياً لكل موظف!</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="footer-meta"><span>إصدارات العقود غير رجعية بفضل حفظ legalTermsSnapshot مع كل حجز</span><span>شريحة 10 / 12</span></div>
+    </section>
+
+    <!-- SLIDE 11: LIVE DEMO SCRIPT -->
+    <section class="slide" data-notes="الآن ننتقل للعرض الحي (Live Demo) بضغطة زر عبر start-rahal.bat! سنستعرض: 1) بحث طالب BATU ومستشفى 57357 والخريطة المموهة، 2) الشات المعقّم بكشف رقم التليفون، 3) الحجز بكوبون RAHAL50، 4) موافقة المضيف وتنزيل عقد PDF، 5) التحقق من بصمة SHA-256، 6) لوحة الأدمن و Swagger.">
+      <div>
+        <span class="slide-tag">10 • خطة العرض الحي (5-Minute Live Demo)</span>
+        <h2>رحلة العرض المباشر أمام اللجنة 🎬</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3>🚀 التشغيل بضغطة زر واحدة</h3>
+            <p>ملف <span class="code-pill">start-rahal.bat</span> يشغّل <span class="code-pill">PostgreSQL</span> المحمول + <span class="code-pill">Prisma Migrate</span> + <span class="code-pill">NestJS :3000</span> + <span class="code-pill">Flutter Web :8080</span> + <span class="code-pill">adb reverse</span> تلقائياً!</p>
+            <ul style="margin-top:10px;">
+              <li><strong>API Health:</strong> <span class="code-pill">localhost:3000/api/v1/health</span></li>
+              <li><strong>Swagger Docs:</strong> <span class="code-pill">localhost:3000/api/v1/docs</span></li>
+              <li><strong>App Web UI:</strong> <span class="code-pill">localhost:8080</span></li>
+              <li><strong>كوبون العرض الحي:</strong> <span class="code-pill">RAHAL50</span> (خصم 50% على العمولة)</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>🎯 خطوات الديمو الـ 5</h3>
+            <ol style="padding-right:18px; font-size:13.5px; line-height:1.75; color:#334155;">
+              <li><strong>الضيف:</strong> تصفح وحدات BATU و 57357 + خريطة 500م المموهة.</li>
+              <li><strong>الشات المعقّم:</strong> كتابة رقم هاتف ورؤية الحجب الفوري!</li>
+              <li><strong>الحجز والـ Escrow:</strong> تطبيق <span class="code-pill">RAHAL50</span> وتجميد الرصيد.</li>
+              <li><strong>المضيف والعقد:</strong> قبول الحجز + تنزيل PDF عربي + <span class="code-pill">QR / OTP</span>.</li>
+              <li><strong>التحقق والأدمن:</strong> فحص ملف الـ PDF ببصمة <span class="code-pill">SHA-256</span> + لوحة الإدارة.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+      <div class="footer-meta"><span>بيانات العرض معزولة تماماً في seed.demo.ts وممنوعة تلقائياً في الإنتاج</span><span>شريحة 11 / 12</span></div>
+    </section>
+
+    <!-- SLIDE 12: CLOSING -->
+    <section class="slide dark" data-notes="شكراً جزيلاً لحسن استماعكم يا دكاترة. مشروع رحال جاهز الآن لتجربتكم الحية ويسعدنا الإجابة عن أي سؤال في Flutter أو NestJS أو PostgreSQL أو الأمان.">
+      <div style="text-align:center; margin: auto 0;">
+        <span class="slide-tag">ختام العرض التقديمي</span>
+        <h1 style="font-size:48px; margin: 14px 0;">شكراً لحسن استماعكم! 🙏🏆</h1>
+        <p class="subtitle" style="margin: 0 auto 24px;">
+          <strong>منصة رحال (Rahal)</strong> — أمانٌ للطالب، طمأنينةٌ للمريض، ضمانٌ للمضيف، وحوكمةٌ تشفيرية كاملة.
+        </p>
+        <div style="display:inline-flex; gap:12px; flex-wrap:wrap; justify-content:center;">
+          <span class="slide-tag">جاهزون للعرض الحي (Live Demo)</span>
+          <span class="slide-tag">جاهزون لجميع أسئلة المناقشة (Q&amp;A)</span>
+        </div>
+      </div>
+      <div class="footer-meta">
+        <span>Rahal Graduation Project • Complete Encyclopedia Edition</span>
+        <span>شريحة 12 / 12</span>
+      </div>
+    </section>
+  </div>
+
+  <div class="notes-panel" id="notesPanel">
+    <strong>🎙️ ماذا تقول في هذه الشريحة (Speaker Script):</strong>
+    <span id="notesText"></span>
+  </div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    let current = 0;
+    let autoTimer = null;
+
+    function render() {
+      slides.forEach((s, i) => s.classList.toggle('active', i === current));
+      document.getElementById('counter').textContent = `${current + 1} / ${slides.length}`;
+      document.getElementById('progress').style.width = `${((current + 1) / slides.length) * 100}%`;
+      document.getElementById('notesText').textContent = slides[current].dataset.notes || '';
+    }
+    function nextSlide() { current = (current + 1) % slides.length; render(); }
+    function prevSlide() { current = (current - 1 + slides.length) % slides.length; render(); }
+    function toggleNotes() {
+      const panel = document.getElementById('notesPanel');
+      panel.classList.toggle('open');
+      document.getElementById('notesBtn').classList.toggle('active', panel.classList.contains('open'));
+    }
+    function toggleAutoPlay() {
+      const btn = document.getElementById('autoBtn');
+      if (autoTimer) {
+        clearInterval(autoTimer);
+        autoTimer = null;
+        btn.textContent = '▶ تشغيل تلقائي (وضع فيديو)';
+        btn.classList.remove('active');
+      } else {
+        autoTimer = setInterval(() => {
+          if (current < slides.length - 1) nextSlide();
+          else toggleAutoPlay();
+        }, 7000);
+        btn.textContent = '⏸ إيقاف العرض التلقائي';
+        btn.classList.add('active');
+      }
+    }
+    function toggleFull() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+      else document.exitFullscreen();
+    }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); prevSlide(); }
+      else if (e.key.toLowerCase() === 'n') toggleNotes();
+      else if (e.key.toLowerCase() === 'f') toggleFull();
+    });
+    render();
+  </script>
+</body>
+</html>

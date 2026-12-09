@@ -1,0 +1,102 @@
+<svg viewBox="0 0 1330 600" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arr9" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F172A" />
+      </marker>
+      <filter id="sh9" x="-4%" y="-4%" width="108%" height="112%">
+        <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.08"/>
+      </filter>
+    </defs>
+
+    <!-- LAYER 1: UI / PRESENTATION -->
+    <rect x="25" y="20" width="1280" height="145" rx="14" fill="#EFF6FF" stroke="#3B82F6" stroke-width="2" filter="url(#sh9)"/>
+    <rect x="25" y="20" width="1280" height="36" rx="14" fill="#1D4ED8"/>
+    <text x="665" y="44" text-anchor="middle" fill="#FFFFFF" font-size="14.5" font-weight="800">1. Presentation Layer — 6 Balanced Member Modules (60 Dart Files • RTL Arabic UI)</text>
+
+    <!-- 10 Feature Pills -->
+    <rect x="45" y="72" width="235" height="34" rx="8" fill="#FFFFFF" stroke="#93C5FD"/>
+    <text x="162" y="94" text-anchor="middle" fill="#1E3A8A" font-size="12.5" font-weight="700">auth/ (Login, Google, Profile)</text>
+
+    <rect x="295" y="72" width="235" height="34" rx="8" fill="#FFFFFF" stroke="#93C5FD"/>
+    <text x="412" y="94" text-anchor="middle" fill="#1E3A8A" font-size="12.5" font-weight="700">properties/ (Search, 500m Map)</text>
+
+    <rect x="545" y="72" width="235" height="34" rx="8" fill="#FFFFFF" stroke="#93C5FD"/>
+    <text x="662" y="94" text-anchor="middle" fill="#1E3A8A" font-size="12.5" font-weight="700">bookings/ (Checkout, Live QR)</text>
+
+    <rect x="795" y="72" width="235" height="34" rx="8" fill="#FFFFFF" stroke="#93C5FD"/>
+    <text x="912" y="94" text-anchor="middle" fill="#1E3A8A" font-size="12.5" font-weight="700">host/ (Dashboard, QR Scanner)</text>
+
+    <rect x="1045" y="72" width="235" height="34" rx="8" fill="#FFFFFF" stroke="#93C5FD"/>
+    <text x="1162" y="94" text-anchor="middle" fill="#1E3A8A" font-size="12.5" font-weight="700">kyc/ (Live Camera Wizard)</text>
+
+    <rect x="45" y="116" width="235" height="34" rx="8" fill="#FFFFFF" stroke="#93C5FD"/>
+    <text x="162" y="138" text-anchor="middle" fill="#1E3A8A" font-size="12.5" font-weight="700">wallet/ (Escrow, Payouts)</text>
+
+    <rect x="295" y="116" width="235" height="34" rx="8" fill="#FFFFFF" stroke="#93C5FD"/>
+    <text x="412" y="138" text-anchor="middle" fill="#1E3A8A" font-size="12.5" font-weight="700">admin/ (Arbitration, Moderation)</text>
+
+    <rect x="545" y="116" width="235" height="34" rx="8" fill="#FFFFFF" stroke="#93C5FD"/>
+    <text x="662" y="138" text-anchor="middle" fill="#1E3A8A" font-size="12.5" font-weight="700">verification/ (SHA-256 Verify)</text>
+
+    <rect x="795" y="116" width="235" height="34" rx="8" fill="#FFFFFF" stroke="#93C5FD"/>
+    <text x="912" y="138" text-anchor="middle" fill="#1E3A8A" font-size="12.5" font-weight="700">inquiries/ (Filtered Chat)</text>
+
+    <rect x="1045" y="116" width="235" height="34" rx="8" fill="#FFFFFF" stroke="#93C5FD"/>
+    <text x="1162" y="138" text-anchor="middle" fill="#1E3A8A" font-size="12.5" font-weight="700">notifications/ (Alerts Center)</text>
+
+    <!-- Bidirectional Arrow -->
+    <line x1="665" y1="165" x2="665" y2="205" stroke="#0F172A" stroke-width="2.5" marker-end="url(#arr9)"/>
+    <text x="775" y="190" text-anchor="start" fill="#334155" font-size="12" font-weight="700">User Actions → Cubit Methods | BlocBuilder ← States</text>
+
+    <!-- LAYER 2: STATE MANAGEMENT (BLoC / CUBIT) -->
+    <rect x="25" y="208" width="1280" height="115" rx="14" fill="#F0FDFA" stroke="#0D9488" stroke-width="2" filter="url(#sh9)"/>
+    <rect x="25" y="208" width="1280" height="36" rx="14" fill="#0F766E"/>
+    <text x="665" y="232" text-anchor="middle" fill="#FFFFFF" font-size="14.5" font-weight="800">2. State Management &amp; Routing Layer (flutter_bloc — Cubit Pattern + Role Guards)</text>
+
+    <rect x="45" y="258" width="380" height="50" rx="8" fill="#FFFFFF" stroke="#5EEAD4"/>
+    <text x="235" y="280" text-anchor="middle" fill="#0F766E" font-size="13" font-weight="800">Feature Cubits (Auth, Property, Booking...)</text>
+    <text x="235" y="298" text-anchor="middle" fill="#475569" font-size="11.5">Unidirectional State Flow: Initial → Loading → Loaded / Error</text>
+
+    <rect x="450" y="258" width="380" height="50" rx="8" fill="#FFFFFF" stroke="#5EEAD4"/>
+    <text x="640" y="280" text-anchor="middle" fill="#0F766E" font-size="13" font-weight="800">AppRouter &amp; Access Guards</text>
+    <text x="640" y="298" text-anchor="middle" fill="#475569" font-size="11.5">حماية المسارات حسب الدور (Guest / Host / Admin) وحالة KYC</text>
+
+    <rect x="855" y="258" width="425" height="50" rx="8" fill="#FFFFFF" stroke="#5EEAD4"/>
+    <text x="1067" y="280" text-anchor="middle" fill="#0F766E" font-size="13" font-weight="800">Shimmer Loading &amp; Bilingual Error UX</text>
+    <text x="1067" y="298" text-anchor="middle" fill="#475569" font-size="11.5">عرض سلس للأخطاء العربية القادمة من Backend GlobalExceptionFilter</text>
+
+    <line x1="665" y1="323" x2="665" y2="363" stroke="#0F172A" stroke-width="2.5" marker-end="url(#arr9)"/>
+
+    <!-- LAYER 3: CORE INFRASTRUCTURE & DEVICE HARDWARE -->
+    <rect x="25" y="366" width="1280" height="215" rx="14" fill="#FFFBEB" stroke="#D97706" stroke-width="2" filter="url(#sh9)"/>
+    <rect x="25" y="366" width="1280" height="36" rx="14" fill="#B45309"/>
+    <text x="665" y="390" text-anchor="middle" fill="#FFFFFF" font-size="14.5" font-weight="800">3. Core Infrastructure, Security &amp; Native Device Integrations (lib/core/)</text>
+
+    <rect x="45" y="420" width="295" height="140" rx="10" fill="#FFFFFF" stroke="#FCD34D" stroke-width="1.8"/>
+    <text x="192" y="448" text-anchor="middle" fill="#92400E" font-size="13.5" font-weight="800">🌐 DioClient (Network)</text>
+    <text x="192" y="472" text-anchor="middle" fill="#334155" font-size="12">• Interceptors لحقن JWT</text>
+    <text x="192" y="492" text-anchor="middle" fill="#334155" font-size="12">• Timeout &amp; Error Normalization</text>
+    <text x="192" y="512" text-anchor="middle" fill="#334155" font-size="12">• Multipart Upload (KYC/Photos)</text>
+    <text x="192" y="534" text-anchor="middle" fill="#B45309" font-size="11.5" font-weight="700">Auto-detect localhost / 10.0.2.2</text>
+
+    <rect x="360" y="420" width="295" height="140" rx="10" fill="#FFFFFF" stroke="#FCD34D" stroke-width="1.8"/>
+    <text x="507" y="448" text-anchor="middle" fill="#92400E" font-size="13.5" font-weight="800">🔐 Storage &amp; Firebase</text>
+    <text x="507" y="472" text-anchor="middle" fill="#334155" font-size="12">• flutter_secure_storage (JWT)</text>
+    <text x="507" y="492" text-anchor="middle" fill="#334155" font-size="12">• shared_preferences (UI Cache)</text>
+    <text x="507" y="512" text-anchor="middle" fill="#334155" font-size="12">• firebase_auth + google_sign_in</text>
+    <text x="507" y="534" text-anchor="middle" fill="#B45309" font-size="11.5" font-weight="700">Encrypted Keystore / Keychain</text>
+
+    <rect x="675" y="420" width="295" height="140" rx="10" fill="#FFFFFF" stroke="#FCD34D" stroke-width="1.8"/>
+    <text x="822" y="448" text-anchor="middle" fill="#92400E" font-size="13.5" font-weight="800">📷 Camera, Maps &amp; QR</text>
+    <text x="822" y="472" text-anchor="middle" fill="#334155" font-size="12">• flutter_map + latlong2 (OSM)</text>
+    <text x="822" y="492" text-anchor="middle" fill="#334155" font-size="12">• geolocator (GPS Location)</text>
+    <text x="822" y="512" text-anchor="middle" fill="#334155" font-size="12">• mobile_scanner + qr_flutter</text>
+    <text x="822" y="534" text-anchor="middle" fill="#334155" font-size="12">• image_picker + video_player</text>
+
+    <rect x="990" y="420" width="295" height="140" rx="10" fill="#FFFFFF" stroke="#FCD34D" stroke-width="1.8"/>
+    <text x="1137" y="448" text-anchor="middle" fill="#92400E" font-size="13.5" font-weight="800">📄 Files &amp; Sharing</text>
+    <text x="1137" y="472" text-anchor="middle" fill="#334155" font-size="12">• path_provider (Local PDF)</text>
+    <text x="1137" y="492" text-anchor="middle" fill="#334155" font-size="12">• open_filex (فتح العقود والأدلة)</text>
+    <text x="1137" y="512" text-anchor="middle" fill="#334155" font-size="12">• share_plus (مشاركة الملفات)</text>
+    <text x="1137" y="534" text-anchor="middle" fill="#334155" font-size="12">• url_launcher (خرائط / روابط)</text>
+  </svg>

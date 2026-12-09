@@ -1,0 +1,78 @@
+<svg viewBox="0 0 1330 640" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arr6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F172A" />
+      </marker>
+      <marker id="arr6-dash" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669" />
+      </marker>
+    </defs>
+
+    <!-- ACTORS / LIFELINES -->
+    <!-- 1. Guest App -->
+    <rect x="40" y="15" width="210" height="54" rx="10" fill="#1D4ED8"/>
+    <text x="145" y="38" text-anchor="middle" fill="#FFFFFF" font-size="13.5" font-weight="800">Guest App (الطالب)</text>
+    <text x="145" y="56" text-anchor="middle" fill="#BFDBFE" font-size="11">qr_flutter</text>
+    <line x1="145" y1="69" x2="145" y2="620" stroke="#93C5FD" stroke-width="2.5" stroke-dasharray="8,5"/>
+
+    <!-- 2. Host App -->
+    <rect x="330" y="15" width="210" height="54" rx="10" fill="#D97706"/>
+    <text x="435" y="38" text-anchor="middle" fill="#FFFFFF" font-size="13.5" font-weight="800">Host App (المضيف)</text>
+    <text x="435" y="56" text-anchor="middle" fill="#FEF3C7" font-size="11">mobile_scanner</text>
+    <line x1="435" y1="69" x2="435" y2="620" stroke="#FCD34D" stroke-width="2.5" stroke-dasharray="8,5"/>
+
+    <!-- 3. NestJS API -->
+    <rect x="640" y="15" width="230" height="54" rx="10" fill="#0F766E"/>
+    <text x="755" y="38" text-anchor="middle" fill="#FFFFFF" font-size="13.5" font-weight="800">NestJS Bookings API</text>
+    <text x="755" y="56" text-anchor="middle" fill="#99F6E4" font-size="11">CheckInHandshakeUseCase</text>
+    <line x1="755" y1="69" x2="755" y2="620" stroke="#5EEAD4" stroke-width="2.5" stroke-dasharray="8,5"/>
+
+    <!-- 4. PostgreSQL + Ledger -->
+    <rect x="1000" y="15" width="270" height="54" rx="10" fill="#0F172A"/>
+    <text x="1135" y="38" text-anchor="middle" fill="#FFFFFF" font-size="13.5" font-weight="800">PostgreSQL + Ledger</text>
+    <text x="1135" y="56" text-anchor="middle" fill="#94A3B8" font-size="11">Prisma ACID Transaction</text>
+    <line x1="1135" y1="69" x2="1135" y2="620" stroke="#94A3B8" stroke-width="2.5" stroke-dasharray="8,5"/>
+
+    <!-- MESSAGES -->
+    <!-- M1 -->
+    <line x1="145" y1="115" x2="750" y2="115" stroke="#0F172A" stroke-width="2.2" marker-end="url(#arr6)"/>
+    <text x="447" y="106" text-anchor="middle" fill="#0F172A" font-size="12.5" font-weight="700">1. GET /bookings/:id — جلب رمز الاستلام (checkInQrToken / OTP)</text>
+
+    <!-- M2 -->
+    <line x1="755" y1="160" x2="150" y2="160" stroke="#059669" stroke-width="2.2" stroke-dasharray="6,3" marker-end="url(#arr6-dash)"/>
+    <text x="447" y="151" text-anchor="middle" fill="#047857" font-size="12" font-weight="700">2. عرض Live QR Code + OTP على شاشة الطالب بعد معاينة الشقة</text>
+
+    <!-- M3 -->
+    <line x1="145" y1="215" x2="430" y2="215" stroke="#D97706" stroke-width="2.5" marker-end="url(#arr6)"/>
+    <text x="290" y="205" text-anchor="middle" fill="#92400E" font-size="12.5" font-weight="800">3. المضيف يمسح QR الطالب (أو يدخل OTP)</text>
+
+    <!-- M4 -->
+    <line x1="435" y1="265" x2="750" y2="265" stroke="#0F172A" stroke-width="2.5" marker-end="url(#arr6)"/>
+    <text x="592" y="255" text-anchor="middle" fill="#0F172A" font-size="12.5" font-weight="700">4. POST /bookings/:id/check-in { qrToken / otp }</text>
+
+    <!-- Activation Box on NestJS -->
+    <rect x="745" y="265" width="20" height="250" rx="4" fill="#CCFBF1" stroke="#0F766E" stroke-width="1.5"/>
+
+    <!-- Self check -->
+    <rect x="530" y="285" width="205" height="62" rx="8" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/>
+    <text x="632" y="308" text-anchor="middle" fill="#92400E" font-size="12" font-weight="800">5. التحقق الأمني</text>
+    <text x="632" y="326" text-anchor="middle" fill="#334155" font-size="11">• مطابقة Host Ownership</text>
+    <text x="632" y="340" text-anchor="middle" fill="#334155" font-size="11">• مطابقة Token &amp; Status</text>
+
+    <!-- M6: DB Transaction -->
+    <rect x="775" y="345" width="350" height="145" rx="10" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+    <text x="950" y="370" text-anchor="middle" fill="#065F46" font-size="13" font-weight="800">6. Prisma Interactive Transaction ($transaction)</text>
+    <text x="950" y="394" text-anchor="middle" fill="#0F172A" font-size="12">a) تحديث Booking → CHECKED_IN + actualCheckInAt</text>
+    <text x="950" y="416" text-anchor="middle" fill="#0F172A" font-size="12">b) تحديث Escrow → RELEASED_TO_HOST</text>
+    <text x="950" y="438" text-anchor="middle" fill="#0F172A" font-size="12">c) إضافة netHostRent لرصيد المضيف + قيد LedgerEntry</text>
+    <text x="950" y="460" text-anchor="middle" fill="#0F172A" font-size="12">d) قيد PLATFORM_COMMISSION + AuditLog</text>
+    <text x="950" y="480" text-anchor="middle" fill="#047857" font-size="11" font-weight="700">مبلغ التأمين يظل محجوزاً (AUTHORIZED_HOLD) حتى المغادرة!</text>
+
+    <!-- M7: Response to Host -->
+    <line x1="745" y1="535" x2="440" y2="535" stroke="#059669" stroke-width="2.5" stroke-dasharray="6,3" marker-end="url(#arr6-dash)"/>
+    <text x="592" y="525" text-anchor="middle" fill="#047857" font-size="12.5" font-weight="800">7. 200 OK — تم تأكيد الاستلام وإضافة الإيجار لمحفظتك</text>
+
+    <!-- M8: Notification to Guest -->
+    <line x1="745" y1="580" x2="150" y2="580" stroke="#059669" stroke-width="2.5" stroke-dasharray="6,3" marker-end="url(#arr6-dash)"/>
+    <text x="447" y="570" text-anchor="middle" fill="#047857" font-size="12.5" font-weight="800">8. إشعار فوري للطالب: تم تسجيل الدخول بنجاح — إقامة سعيدة</text>
+  </svg>

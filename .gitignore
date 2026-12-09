@@ -89,9 +89,8 @@ uploads/*
 *.7z
 *.tar.gz
 
-# Local Study Notes, Defense Drafts & Duplicate Backups (Exclude from GitHub)
+# Local Duplicate Backups & Temp Drafts (Exclude from GitHub)
 New/
-00_PROJECT_COMPLETE_ENCYCLOPEDIA/
 
 # Runtime Logs
 logs/

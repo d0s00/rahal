@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>معرض رسومات مناقشة مشروع التخرج — رحال (Rahal)</title>
+<style>
+  body { font-family: 'Segoe UI', Tahoma, Arial, sans-serif; background: #0F172A; color: #F8FAFC; margin: 0; padding: 32px; }
+  .wrap { max-width: 1280px; margin: 0 auto; }
+  header { text-align: center; margin-bottom: 36px; border-bottom: 1px solid #334155; padding-bottom: 24px; }
+  h1 { font-size: 30px; color: #5EEAD4; margin: 0 0 8px; }
+  p { color: #CBD5E1; margin: 0; font-size: 15px; }
+  .card { background: #1E293B; border: 1px solid #334155; border-radius: 16px; padding: 20px; margin-bottom: 28px; }
+  .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px; }
+  .card h2 { font-size: 19px; color: #FFFFFF; margin: 0; }
+  .links a { color: #5EEAD4; text-decoration: none; font-size: 13px; margin-right: 14px; border: 1px solid #0D9488; padding: 5px 12px; border-radius: 8px; }
+  .links a:hover { background: #0D9488; color: #FFFFFF; }
+  img { width: 100%; height: auto; border-radius: 10px; background: #FFFFFF; display: block; }
+  @media print {
+    body { background: #FFFFFF; color: #000000; padding: 0; }
+    .card { break-inside: avoid; border: none; background: #FFFFFF; padding: 0; margin-bottom: 20px; }
+    .links, header { display: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>معرض رسومات ومخططات مناقشة مشروع رحال (Rahal)</h1>
+      <p>9 مخططات عالية الدقة (2x Retina PNG + Vector SVG) جاهزة للإدراج المباشر في PowerPoint وكتاب المشروع</p>
+    </header>
+    
+    <section class="card">
+      <div class="card-head">
+        <h2>المعمارية الكلية لمنصة رحال (System Architecture)</h2>
+        <div class="links">
+          <a href="01_system_architecture.png" target="_blank">فتح PNG عالي الدقة</a>
+          <a href="01_system_architecture.svg" target="_blank">فتح SVG متجهي</a>
+        </div>
+      </div>
+      <img src="01_system_architecture.png" alt="High-Level Multi-Tier Architecture: Flutter App + NestJS Modular Monolith + PostgreSQL 16 + Firebase (Zero Redis/Docker)" />
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>مخطط قاعدة البيانات الشامل (Database ERD — 20 Tables & 21 Enums)</h2>
+        <div class="links">
+          <a href="02_database_erd.png" target="_blank">فتح PNG عالي الدقة</a>
+          <a href="02_database_erd.svg" target="_blank">فتح SVG متجهي</a>
+        </div>
+      </div>
+      <img src="02_database_erd.png" alt="PostgreSQL 16 + Prisma ORM Entity-Relationship Diagram (Core Entities, Relations & Security Fields)" />
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>معمارية الـ Backend ودورة حياة الطلب (NestJS Request Lifecycle)</h2>
+        <div class="links">
+          <a href="03_backend_architecture.png" target="_blank">فتح PNG عالي الدقة</a>
+          <a href="03_backend_architecture.svg" target="_blank">فتح SVG متجهي</a>
+        </div>
+      </div>
+      <img src="03_backend_architecture.png" alt="Clean Modular Monolith (1-File-1-Action) + Multi-Layer Security & Resilience Pipeline" />
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>مخطط التدفق: دورة الحجز والضمان المالي (Booking & Escrow Flowchart)</h2>
+        <div class="links">
+          <a href="04_booking_escrow_flowchart.png" target="_blank">فتح PNG عالي الدقة</a>
+          <a href="04_booking_escrow_flowchart.svg" target="_blank">فتح SVG متجهي</a>
+        </div>
+      </div>
+      <img src="04_booking_escrow_flowchart.png" alt="End-to-End Flowchart from Property Discovery & ACID Soft-Lock to Live QR Check-In & Escrow Release" />
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>مخطط التدفق: المصادقة الهجينة وتوثيق الهوية (Auth Token Exchange & KYC)</h2>
+        <div class="links">
+          <a href="05_auth_kyc_flowchart.png" target="_blank">فتح PNG عالي الدقة</a>
+          <a href="05_auth_kyc_flowchart.svg" target="_blank">فتح SVG متجهي</a>
+        </div>
+      </div>
+      <img src="05_auth_kyc_flowchart.png" alt="Firebase Google Sign-In (RS256 Public Cert Verification) + Guided Profile Completion + Live KYC Hashing" />
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>مخطط التتابع: مصافحة الاستلام الحي بالـ QR Code (Sequence Diagram)</h2>
+        <div class="links">
+          <a href="06_checkin_qr_sequence.png" target="_blank">فتح PNG عالي الدقة</a>
+          <a href="06_checkin_qr_sequence.svg" target="_blank">فتح SVG متجهي</a>
+        </div>
+      </div>
+      <img src="06_checkin_qr_sequence.png" alt="UML Sequence Diagram: Live QR / OTP Check-In Handshake & Atomic Escrow Release" />
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>مخطط التدفق: مركز النزاعات وملف الأدلة الجنائية (SHA-256 Police Dossier)</h2>
+        <div class="links">
+          <a href="07_dispute_forensic_flowchart.png" target="_blank">فتح PNG عالي الدقة</a>
+          <a href="07_dispute_forensic_flowchart.svg" target="_blank">فتح SVG متجهي</a>
+        </div>
+      </div>
+      <img src="07_dispute_forensic_flowchart.png" alt="Dispute Escalation, Instant Escrow Freeze, Cryptographic Evidence Sealing & Public Verification" />
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>مخطط حالات الاستخدام (UML Use Case Diagram)</h2>
+        <div class="links">
+          <a href="08_use_case_diagram.png" target="_blank">فتح PNG عالي الدقة</a>
+          <a href="08_use_case_diagram.svg" target="_blank">فتح SVG متجهي</a>
+        </div>
+      </div>
+      <img src="08_use_case_diagram.png" alt="Functional Scope & Role-Based Capabilities Across Guest, Host, and Super Admin Actors" />
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>معمارية تطبيق الموبايل والويب (Flutter Feature-First + BLoC/Cubit)</h2>
+        <div class="links">
+          <a href="09_flutter_clean_architecture.png" target="_blank">فتح PNG عالي الدقة</a>
+          <a href="09_flutter_clean_architecture.svg" target="_blank">فتح SVG متجهي</a>
+        </div>
+      </div>
+      <img src="09_flutter_clean_architecture.png" alt="Cross-Platform RTL Arabic App Architecture: Presentation, State Management, Core Network & Secure Storage" />
+    </section>
+  </div>
+</body>
+</html>

@@ -1,0 +1,196 @@
+<svg viewBox="0 0 1330 680" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155" />
+      </marker>
+      <marker id="arrow-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#0D9488" />
+      </marker>
+      <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB" />
+      </marker>
+      <marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706" />
+      </marker>
+      <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+        <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0F172A" flood-opacity="0.08"/>
+      </filter>
+    </defs>
+
+    <!-- LAYER 1: CLIENTS -->
+    <rect x="15" y="15" width="300" height="645" rx="16" fill="#EFF6FF" stroke="#93C5FD" stroke-width="2" />
+    <rect x="15" y="15" width="300" height="44" rx="16" fill="#1D4ED8" />
+    <text x="165" y="43" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="700">1. Client Layer (تطبيق العميل)</text>
+
+    <!-- Flutter Box -->
+    <rect x="35" y="78" width="260" height="235" rx="12" fill="#FFFFFF" stroke="#3B82F6" stroke-width="2" filter="url(#shadow)" />
+    <text x="165" y="106" text-anchor="middle" fill="#1E3A8A" font-size="16" font-weight="800">Flutter Cross-Platform App</text>
+    <text x="165" y="126" text-anchor="middle" fill="#475569" font-size="12">Android • Web • Windows (RTL Arabic)</text>
+    <line x1="55" y1="138" x2="275" y2="138" stroke="#E2E8F0" stroke-width="1.5"/>
+    <text x="275" y="160" text-anchor="end" fill="#0F172A" font-size="12.5" font-weight="600">• State: BLoC / Cubit (flutter_bloc)</text>
+    <text x="275" y="182" text-anchor="end" fill="#0F172A" font-size="12.5" font-weight="600">• Network: Dio + JWT Interceptor</text>
+    <text x="275" y="204" text-anchor="end" fill="#0F172A" font-size="12.5" font-weight="600">• Maps: flutter_map (500m Privacy)</text>
+    <text x="275" y="226" text-anchor="end" fill="#0F172A" font-size="12.5" font-weight="600">• QR: qr_flutter + mobile_scanner</text>
+    <text x="275" y="248" text-anchor="end" fill="#0F172A" font-size="12.5" font-weight="600">• Storage: SecureStorage + Prefs</text>
+    <text x="275" y="270" text-anchor="end" fill="#0F172A" font-size="12.5" font-weight="600">• Auth: Firebase Google Sign-In</text>
+    <text x="275" y="294" text-anchor="end" fill="#1D4ED8" font-size="12" font-weight="700">6 Balanced Member Modules (60 Dart)</text>
+
+    <!-- User Roles -->
+    <rect x="35" y="335" width="260" height="190" rx="12" fill="#FFFFFF" stroke="#60A5FA" stroke-width="1.5" filter="url(#shadow)" />
+    <text x="165" y="362" text-anchor="middle" fill="#1E3A8A" font-size="14.5" font-weight="700">أدوار المستخدمين (RBAC Personas)</text>
+    <rect x="50" y="376" width="230" height="40" rx="8" fill="#ECFDF5" stroke="#10B981" />
+    <text x="165" y="401" text-anchor="middle" fill="#065F46" font-size="13" font-weight="700">GUEST (طالب / مريض / مغترب)</text>
+    <rect x="50" y="424" width="230" height="40" rx="8" fill="#FEF3C7" stroke="#F59E0B" />
+    <text x="165" y="449" text-anchor="middle" fill="#92400E" font-size="13" font-weight="700">HOST (مالك / مُضيف موثّق)</text>
+    <rect x="50" y="472" width="230" height="40" rx="8" fill="#FEE2E2" stroke="#EF4444" />
+    <text x="165" y="497" text-anchor="middle" fill="#991B1B" font-size="13" font-weight="700">SUPER_ADMIN (إدارة وتحكيم)</text>
+
+    <!-- Swagger / Public Verify -->
+    <rect x="35" y="545" width="260" height="95" rx="12" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5" filter="url(#shadow)" />
+    <text x="165" y="572" text-anchor="middle" fill="#334155" font-size="14" font-weight="700">External / Public Tools</text>
+    <text x="165" y="596" text-anchor="middle" fill="#475569" font-size="12">• Swagger OpenAPI 3.0 (/api/v1/docs)</text>
+    <text x="165" y="618" text-anchor="middle" fill="#475569" font-size="12">• Public SHA-256 PDF Verifier</text>
+
+    <!-- LAYER 2: BACKEND (NESTJS MODULAR MONOLITH) -->
+    <rect x="375" y="15" width="560" height="645" rx="16" fill="#F0FDFA" stroke="#5EEAD4" stroke-width="2" />
+    <rect x="375" y="15" width="560" height="44" rx="16" fill="#0F766E" />
+    <text x="655" y="43" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="700">2. Backend API — NestJS Modular Monolith (Port 3000)</text>
+
+    <!-- Security & Middleware Strip -->
+    <rect x="395" y="76" width="520" height="72" rx="10" fill="#0F172A" filter="url(#shadow)" />
+    <text x="655" y="100" text-anchor="middle" fill="#5EEAD4" font-size="13.5" font-weight="700">API Gateway &amp; Security Pipeline (Middleware + Global Guards)</text>
+    <text x="655" y="122" text-anchor="middle" fill="#E2E8F0" font-size="12">Helmet • CORS • Sliding Rate Limiter • Compression • ValidationPipe (whitelist)</text>
+    <text x="655" y="139" text-anchor="middle" fill="#94A3B8" font-size="11.5">JwtAuthGuard • RolesGuard • VerifiedUserGuard • TokenRevocation • GlobalExceptionFilter</text>
+
+    <!-- Domain Modules Grid (12 Modules) -->
+    <rect x="395" y="166" width="520" height="315" rx="12" fill="#FFFFFF" stroke="#14B8A6" stroke-width="1.5" filter="url(#shadow)" />
+    <text x="655" y="192" text-anchor="middle" fill="#0F766E" font-size="14.5" font-weight="800">6 Balanced Member Modules (16 Controllers • 122 REST Endpoints)</text>
+
+    <!-- Row 1 -->
+    <rect x="412" y="208" width="152" height="54" rx="8" fill="#F8FAFC" stroke="#CBD5E1" />
+    <text x="488" y="232" text-anchor="middle" fill="#0F172A" font-size="13" font-weight="700">AuthModule</text>
+    <text x="488" y="250" text-anchor="middle" fill="#64748B" font-size="11">JWT + Firebase RS256</text>
+
+    <rect x="579" y="208" width="152" height="54" rx="8" fill="#F8FAFC" stroke="#CBD5E1" />
+    <text x="655" y="232" text-anchor="middle" fill="#0F172A" font-size="13" font-weight="700">KycModule</text>
+    <text x="655" y="250" text-anchor="middle" fill="#64748B" font-size="11">Live ID + Selfie Hash</text>
+
+    <rect x="746" y="208" width="152" height="54" rx="8" fill="#F8FAFC" stroke="#CBD5E1" />
+    <text x="822" y="232" text-anchor="middle" fill="#0F172A" font-size="13" font-weight="700">PropertiesModule</text>
+    <text x="822" y="250" text-anchor="middle" fill="#64748B" font-size="11">500m Privacy + Rules</text>
+
+    <!-- Row 2 -->
+    <rect x="412" y="274" width="152" height="54" rx="8" fill="#ECFDF5" stroke="#34D399" />
+    <text x="488" y="298" text-anchor="middle" fill="#065F46" font-size="13" font-weight="700">BookingsModule</text>
+    <text x="488" y="316" text-anchor="middle" fill="#047857" font-size="11">ACID Lock + Live QR/OTP</text>
+
+    <rect x="579" y="274" width="152" height="54" rx="8" fill="#ECFDF5" stroke="#34D399" />
+    <text x="655" y="298" text-anchor="middle" fill="#065F46" font-size="13" font-weight="700">PaymentsModule</text>
+    <text x="655" y="316" text-anchor="middle" fill="#047857" font-size="11">Escrow + Double Ledger</text>
+
+    <rect x="746" y="274" width="152" height="54" rx="8" fill="#ECFDF5" stroke="#34D399" />
+    <text x="822" y="298" text-anchor="middle" fill="#065F46" font-size="13" font-weight="700">ContractsModule</text>
+    <text x="822" y="316" text-anchor="middle" fill="#047857" font-size="11">Arabic PDF + SHA-256</text>
+
+    <!-- Row 3 -->
+    <rect x="412" y="340" width="152" height="54" rx="8" fill="#FFF1F2" stroke="#FDA4AF" />
+    <text x="488" y="364" text-anchor="middle" fill="#9F1239" font-size="13" font-weight="700">DisputesModule</text>
+    <text x="488" y="382" text-anchor="middle" fill="#BE123C" font-size="11">Police Dossier + Freeze</text>
+
+    <rect x="579" y="340" width="152" height="54" rx="8" fill="#F8FAFC" stroke="#CBD5E1" />
+    <text x="655" y="364" text-anchor="middle" fill="#0F172A" font-size="13" font-weight="700">VerificationModule</text>
+    <text x="655" y="382" text-anchor="middle" fill="#64748B" font-size="11">Public Hash Verify</text>
+
+    <rect x="746" y="340" width="152" height="54" rx="8" fill="#F8FAFC" stroke="#CBD5E1" />
+    <text x="822" y="364" text-anchor="middle" fill="#0F172A" font-size="13" font-weight="700">InquiriesModule</text>
+    <text x="822" y="382" text-anchor="middle" fill="#64748B" font-size="11">Anti-Leak Chat Filter</text>
+
+    <!-- Row 4 -->
+    <rect x="412" y="406" width="152" height="54" rx="8" fill="#FEF3C7" stroke="#FBBF24" />
+    <text x="488" y="430" text-anchor="middle" fill="#92400E" font-size="13" font-weight="700">AdminModule</text>
+    <text x="488" y="448" text-anchor="middle" fill="#B45309" font-size="11">Arbitration &amp; Config</text>
+
+    <rect x="579" y="406" width="152" height="54" rx="8" fill="#F8FAFC" stroke="#CBD5E1" />
+    <text x="655" y="430" text-anchor="middle" fill="#0F172A" font-size="13" font-weight="700">NotificationsModule</text>
+    <text x="655" y="448" text-anchor="middle" fill="#64748B" font-size="11">In-App Alerts</text>
+
+    <rect x="746" y="406" width="152" height="54" rx="8" fill="#F8FAFC" stroke="#CBD5E1" />
+    <text x="822" y="430" text-anchor="middle" fill="#0F172A" font-size="13" font-weight="700">Meta &amp; DemoMode</text>
+    <text x="822" y="448" text-anchor="middle" fill="#64748B" font-size="11">Ref Data + Sandbox</text>
+
+    <!-- Shared Core Infrastructure -->
+    <rect x="395" y="500" width="520" height="140" rx="12" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.5" filter="url(#shadow)" />
+    <text x="655" y="525" text-anchor="middle" fill="#0F766E" font-size="14" font-weight="800">Core Shared Services (Common &amp; Infrastructure)</text>
+    <rect x="412" y="540" width="114" height="82" rx="8" fill="#F1F5F9" stroke="#94A3B8" />
+    <text x="469" y="566" text-anchor="middle" fill="#0F172A" font-size="12" font-weight="700">Prisma ORM</text>
+    <text x="469" y="586" text-anchor="middle" fill="#475569" font-size="10.5">Type-safe SQL</text>
+    <text x="469" y="604" text-anchor="middle" fill="#475569" font-size="10.5">ACID Tx</text>
+
+    <rect x="536" y="540" width="114" height="82" rx="8" fill="#F1F5F9" stroke="#94A3B8" />
+    <text x="593" y="566" text-anchor="middle" fill="#0F172A" font-size="12" font-weight="700">CryptoModule</text>
+    <text x="593" y="586" text-anchor="middle" fill="#475569" font-size="10.5">AES-256-GCM</text>
+    <text x="593" y="604" text-anchor="middle" fill="#475569" font-size="10.5">SHA-256 Seal</text>
+
+    <rect x="660" y="540" width="114" height="82" rx="8" fill="#F1F5F9" stroke="#94A3B8" />
+    <text x="717" y="566" text-anchor="middle" fill="#0F172A" font-size="12" font-weight="700">PDFKit + QR</text>
+    <text x="717" y="586" text-anchor="middle" fill="#475569" font-size="10.5">Arabic Fonts</text>
+    <text x="717" y="604" text-anchor="middle" fill="#475569" font-size="10.5">Legal Dossier</text>
+
+    <rect x="784" y="540" width="114" height="82" rx="8" fill="#F1F5F9" stroke="#94A3B8" />
+    <text x="841" y="566" text-anchor="middle" fill="#0F172A" font-size="12" font-weight="700">Reliability</text>
+    <text x="841" y="586" text-anchor="middle" fill="#475569" font-size="10.5">Domain Events</text>
+    <text x="841" y="604" text-anchor="middle" fill="#475569" font-size="10.5">Idempotency</text>
+
+    <!-- LAYER 3: DATA & EXTERNAL SERVICES -->
+    <rect x="995" y="15" width="320" height="645" rx="16" fill="#FFFBEB" stroke="#FCD34D" stroke-width="2" />
+    <rect x="995" y="15" width="320" height="44" rx="16" fill="#B45309" />
+    <text x="1155" y="43" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="700">3. Data &amp; External Infra</text>
+
+    <!-- PostgreSQL -->
+    <rect x="1015" y="78" width="280" height="145" rx="12" fill="#FFFFFF" stroke="#2563EB" stroke-width="2" filter="url(#shadow)" />
+    <text x="1155" y="106" text-anchor="middle" fill="#1E40AF" font-size="15.5" font-weight="800">PostgreSQL 16 (Relational DB)</text>
+    <text x="1155" y="128" text-anchor="middle" fill="#475569" font-size="12">20 Tables • 21 Enums • pgcrypto</text>
+    <text x="1155" y="150" text-anchor="middle" fill="#0F172A" font-size="12">• ACID Transactions for Escrow</text>
+    <text x="1155" y="170" text-anchor="middle" fill="#0F172A" font-size="12">• Double-Entry Financial Ledger</text>
+    <text x="1155" y="190" text-anchor="middle" fill="#0F172A" font-size="12">• Portable Local Cluster (.local-infra)</text>
+    <text x="1155" y="210" text-anchor="middle" fill="#2563EB" font-size="11.5" font-weight="700">Port 5432</text>
+
+    <!-- In-Memory Security & Scheduler (Zero Redis) -->
+    <rect x="1015" y="242" width="280" height="135" rx="12" fill="#FFFFFF" stroke="#0D9488" stroke-width="2" filter="url(#shadow)" />
+    <text x="1155" y="270" text-anchor="middle" fill="#0F766E" font-size="15" font-weight="800">In-Memory Engine (Zero Redis)</text>
+    <text x="1155" y="294" text-anchor="middle" fill="#0F172A" font-size="12">• PostgreSQL Unique + ACID Locks</text>
+    <text x="1155" y="314" text-anchor="middle" fill="#0F172A" font-size="12">• setInterval Soft-Lock Scheduler</text>
+    <text x="1155" y="334" text-anchor="middle" fill="#0F172A" font-size="12">• TokenRevocationService (Map SHA-256)</text>
+    <text x="1155" y="356" text-anchor="middle" fill="#0D9488" font-size="11.5" font-weight="700">Built-In NestJS Process (No External Broker)</text>
+
+    <!-- Firebase -->
+    <rect x="1015" y="396" width="280" height="118" rx="12" fill="#FFFFFF" stroke="#D97706" stroke-width="2" filter="url(#shadow)" />
+    <text x="1155" y="424" text-anchor="middle" fill="#92400E" font-size="15" font-weight="800">Firebase Auth &amp; Google x509</text>
+    <text x="1155" y="446" text-anchor="middle" fill="#0F172A" font-size="12">• Google Sign-In Identity Provider</text>
+    <text x="1155" y="466" text-anchor="middle" fill="#0F172A" font-size="12">• Public RS256 Cert Verification</text>
+    <text x="1155" y="486" text-anchor="middle" fill="#0F172A" font-size="12">• Zero Service-Account Key Risk</text>
+
+    <!-- File Storage -->
+    <rect x="1015" y="532" width="280" height="108" rx="12" fill="#FFFFFF" stroke="#059669" stroke-width="2" filter="url(#shadow)" />
+    <text x="1155" y="560" text-anchor="middle" fill="#065F46" font-size="15" font-weight="800">File Storage (/uploads + S3 Ready)</text>
+    <text x="1155" y="582" text-anchor="middle" fill="#0F172A" font-size="12">• Public Property Images</text>
+    <text x="1155" y="602" text-anchor="middle" fill="#0F172A" font-size="12">• Protected KYC &amp; Evidence (403 Block)</text>
+    <text x="1155" y="622" text-anchor="middle" fill="#0F172A" font-size="12">• Generated Arabic Contracts / Dossiers</text>
+
+    <!-- ARROWS -->
+    <line x1="315" y1="190" x2="375" y2="190" stroke="#2563EB" stroke-width="3" marker-end="url(#arrow-blue)" marker-start="url(#arrow-blue)" />
+    <text x="345" y="176" text-anchor="middle" fill="#1D4ED8" font-size="11" font-weight="700">HTTPS</text>
+    <text x="345" y="210" text-anchor="middle" fill="#1D4ED8" font-size="10.5" font-weight="600">REST/JSON</text>
+
+    <line x1="935" y1="150" x2="1015" y2="150" stroke="#0D9488" stroke-width="3" marker-end="url(#arrow-teal)" marker-start="url(#arrow-teal)" />
+    <text x="975" y="138" text-anchor="middle" fill="#0F766E" font-size="11" font-weight="700">Prisma</text>
+
+    <line x1="935" y1="310" x2="1015" y2="310" stroke="#0D9488" stroke-width="2.5" marker-end="url(#arrow-teal)" marker-start="url(#arrow-teal)" />
+    <text x="975" y="298" text-anchor="middle" fill="#0F766E" font-size="11" font-weight="700">In-Process</text>
+
+    <line x1="935" y1="455" x2="1015" y2="455" stroke="#D97706" stroke-width="2.5" marker-end="url(#arrow-amber)" />
+    <text x="975" y="443" text-anchor="middle" fill="#92400E" font-size="11" font-weight="700">JWKS</text>
+
+    <line x1="935" y1="585" x2="1015" y2="585" stroke="#059669" stroke-width="2.5" marker-end="url(#arrow-teal)" />
+    <text x="975" y="573" text-anchor="middle" fill="#065F46" font-size="11" font-weight="700">I/O</text>
+  </svg>

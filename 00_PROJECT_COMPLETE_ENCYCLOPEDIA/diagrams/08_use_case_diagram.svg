@@ -1,0 +1,122 @@
+<svg viewBox="0 0 1330 660" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <filter id="sh8" x="-4%" y="-4%" width="108%" height="112%">
+        <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.07"/>
+      </filter>
+    </defs>
+
+    <!-- SYSTEM BOUNDARY -->
+    <rect x="260" y="15" width="810" height="630" rx="18" fill="#F8FAFC" stroke="#0F172A" stroke-width="2.5"/>
+    <text x="665" y="46" text-anchor="middle" fill="#0F172A" font-size="17" font-weight="800">Rahal Platform System Boundary (منصة رحال)</text>
+
+    <!-- ACTOR 1: GUEST (Left Top) -->
+    <g transform="translate(80, 120)">
+      <circle cx="45" cy="24" r="20" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="3"/>
+      <line x1="45" y1="44" x2="45" y2="100" stroke="#1D4ED8" stroke-width="3"/>
+      <line x1="12" y1="66" x2="78" y2="66" stroke="#1D4ED8" stroke-width="3"/>
+      <line x1="45" y1="100" x2="18" y2="138" stroke="#1D4ED8" stroke-width="3"/>
+      <line x1="45" y1="100" x2="72" y2="138" stroke="#1D4ED8" stroke-width="3"/>
+      <text x="45" y="164" text-anchor="middle" fill="#1E3A8A" font-size="15" font-weight="800">GUEST</text>
+      <text x="45" y="184" text-anchor="middle" fill="#475569" font-size="12">(طالب / مريض)</text>
+    </g>
+
+    <!-- ACTOR 2: HOST (Left Bottom) -->
+    <g transform="translate(80, 410)">
+      <circle cx="45" cy="24" r="20" fill="#FFFBEB" stroke="#D97706" stroke-width="3"/>
+      <line x1="45" y1="44" x2="45" y2="100" stroke="#D97706" stroke-width="3"/>
+      <line x1="12" y1="66" x2="78" y2="66" stroke="#D97706" stroke-width="3"/>
+      <line x1="45" y1="100" x2="18" y2="138" stroke="#D97706" stroke-width="3"/>
+      <line x1="45" y1="100" x2="72" y2="138" stroke="#D97706" stroke-width="3"/>
+      <text x="45" y="164" text-anchor="middle" fill="#92400E" font-size="15" font-weight="800">HOST</text>
+      <text x="45" y="184" text-anchor="middle" fill="#475569" font-size="12">(مالك / مُضيف)</text>
+    </g>
+
+    <!-- ACTOR 3: SUPER ADMIN (Right Center) -->
+    <g transform="translate(1155, 250)">
+      <circle cx="45" cy="24" r="20" fill="#FFF1F2" stroke="#E11D48" stroke-width="3"/>
+      <line x1="45" y1="44" x2="45" y2="100" stroke="#E11D48" stroke-width="3"/>
+      <line x1="12" y1="66" x2="78" y2="66" stroke="#E11D48" stroke-width="3"/>
+      <line x1="45" y1="100" x2="18" y2="138" stroke="#E11D48" stroke-width="3"/>
+      <line x1="45" y1="100" x2="72" y2="138" stroke="#E11D48" stroke-width="3"/>
+      <text x="45" y="164" text-anchor="middle" fill="#9F1239" font-size="15" font-weight="800">SUPER_ADMIN</text>
+      <text x="45" y="184" text-anchor="middle" fill="#475569" font-size="12">(إدارة المنصة)</text>
+    </g>
+
+    <!-- USE CASE OVALS (3 Columns inside System Boundary) -->
+    <!-- Column 1: Guest Use Cases -->
+    <g filter="url(#sh8)">
+      <ellipse cx="430" cy="105" rx="140" ry="28" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+      <text x="430" y="110" text-anchor="middle" fill="#1E3A8A" font-size="12.5" font-weight="700">البحث والخريطة الآمنة (500m)</text>
+
+      <ellipse cx="430" cy="175" rx="140" ry="28" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+      <text x="430" y="180" text-anchor="middle" fill="#1E3A8A" font-size="12.5" font-weight="700">إنشاء حجز + دفع عبر Escrow</text>
+
+      <ellipse cx="430" cy="245" rx="140" ry="28" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+      <text x="430" y="250" text-anchor="middle" fill="#1E3A8A" font-size="12.5" font-weight="700">عرض Live QR / OTP للاستلام</text>
+
+      <ellipse cx="430" cy="315" rx="140" ry="28" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+      <text x="430" y="320" text-anchor="middle" fill="#1E3A8A" font-size="12.5" font-weight="700">شحن المحفظة واسترداد التأمين</text>
+    </g>
+
+    <!-- Column 2: Shared & Host Use Cases -->
+    <g filter="url(#sh8)">
+      <ellipse cx="665" cy="390" rx="145" ry="28" fill="#F0FDFA" stroke="#0D9488" stroke-width="2"/>
+      <text x="665" y="395" text-anchor="middle" fill="#0F766E" font-size="12.5" font-weight="700">تسجيل Google + توثيق KYC</text>
+
+      <ellipse cx="430" cy="465" rx="140" ry="28" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>
+      <text x="430" y="470" text-anchor="middle" fill="#92400E" font-size="12.5" font-weight="700">إضافة وإدارة الوحدات والأسعار</text>
+
+      <ellipse cx="430" cy="535" rx="140" ry="28" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>
+      <text x="430" y="540" text-anchor="middle" fill="#92400E" font-size="12.5" font-weight="700">قبول الحجز ومسح QR الاستلام</text>
+
+      <ellipse cx="430" cy="602" rx="140" ry="28" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>
+      <text x="430" y="607" text-anchor="middle" fill="#92400E" font-size="12.5" font-weight="700">سحب الأرباح (InstaPay / Cash)</text>
+    </g>
+
+    <!-- Column 3: Shared Legal & Admin Use Cases -->
+    <g filter="url(#sh8)">
+      <ellipse cx="895" cy="105" rx="145" ry="28" fill="#FFF1F2" stroke="#E11D48" stroke-width="2"/>
+      <text x="895" y="110" text-anchor="middle" fill="#9F1239" font-size="12.5" font-weight="700">مراجعة واعتماد طلبات KYC</text>
+
+      <ellipse cx="895" cy="175" rx="145" ry="28" fill="#FFF1F2" stroke="#E11D48" stroke-width="2"/>
+      <text x="895" y="180" text-anchor="middle" fill="#9F1239" font-size="12.5" font-weight="700">مراجعة واعتماد الوحدات الجديدة</text>
+
+      <ellipse cx="895" cy="245" rx="145" ry="28" fill="#FFF1F2" stroke="#E11D48" stroke-width="2"/>
+      <text x="895" y="250" text-anchor="middle" fill="#9F1239" font-size="12.5" font-weight="700">التحكيم في النزاعات والـ Escrow</text>
+
+      <ellipse cx="895" cy="315" rx="145" ry="28" fill="#FFF1F2" stroke="#E11D48" stroke-width="2"/>
+      <text x="895" y="320" text-anchor="middle" fill="#9F1239" font-size="12.5" font-weight="700">إدارة العمولات وقوالب العقود</text>
+
+      <ellipse cx="895" cy="465" rx="145" ry="28" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+      <text x="895" y="470" text-anchor="middle" fill="#065F46" font-size="12.5" font-weight="700">تحميل العقد وملف الأدلة SHA-256</text>
+
+      <ellipse cx="895" cy="535" rx="145" ry="28" fill="#FFF1F2" stroke="#E11D48" stroke-width="2"/>
+      <text x="895" y="540" text-anchor="middle" fill="#9F1239" font-size="12.5" font-weight="700">اعتماد طلبات الشحن والسحب</text>
+
+      <ellipse cx="895" cy="602" rx="145" ry="28" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+      <text x="895" y="607" text-anchor="middle" fill="#065F46" font-size="12.5" font-weight="700">مراقبة الشات وسجل AuditLogs</text>
+    </g>
+
+    <!-- CONNECTING LINES -->
+    <!-- Guest lines -->
+    <line x1="160" y1="190" x2="290" y2="105" stroke="#2563EB" stroke-width="1.8"/>
+    <line x1="160" y1="195" x2="290" y2="175" stroke="#2563EB" stroke-width="1.8"/>
+    <line x1="160" y1="205" x2="290" y2="245" stroke="#2563EB" stroke-width="1.8"/>
+    <line x1="160" y1="215" x2="290" y2="315" stroke="#2563EB" stroke-width="1.8"/>
+    <line x1="160" y1="225" x2="520" y2="390" stroke="#0D9488" stroke-width="1.5" stroke-dasharray="5,3"/>
+
+    <!-- Host lines -->
+    <line x1="160" y1="480" x2="520" y2="390" stroke="#0D9488" stroke-width="1.5" stroke-dasharray="5,3"/>
+    <line x1="160" y1="485" x2="290" y2="465" stroke="#D97706" stroke-width="1.8"/>
+    <line x1="160" y1="495" x2="290" y2="535" stroke="#D97706" stroke-width="1.8"/>
+    <line x1="160" y1="505" x2="290" y2="602" stroke="#D97706" stroke-width="1.8"/>
+
+    <!-- Admin lines -->
+    <line x1="1165" y1="310" x2="1040" y2="105" stroke="#E11D48" stroke-width="1.8"/>
+    <line x1="1165" y1="315" x2="1040" y2="175" stroke="#E11D48" stroke-width="1.8"/>
+    <line x1="1165" y1="320" x2="1040" y2="245" stroke="#E11D48" stroke-width="1.8"/>
+    <line x1="1165" y1="325" x2="1040" y2="315" stroke="#E11D48" stroke-width="1.8"/>
+    <line x1="1165" y1="335" x2="1040" y2="465" stroke="#059669" stroke-width="1.8"/>
+    <line x1="1165" y1="340" x2="1040" y2="535" stroke="#E11D48" stroke-width="1.8"/>
+    <line x1="1165" y1="345" x2="1040" y2="602" stroke="#059669" stroke-width="1.8"/>
+  </svg>
