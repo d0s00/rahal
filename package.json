@@ -1,0 +1,15 @@
+{
+  "name": "rahal",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Rahal (رحال) — Flutter Mobile App & NestJS Backend API",
+  "scripts": {
+    "dev": "node scripts/start-all.mjs",
+    "start": "node scripts/start-all.mjs",
+    "seed": "npm --prefix backend run seed",
+    "build:backend": "npm --prefix backend run build",
+    "docs:generate": "npm --prefix backend run docs:generate",
+    "docs:verify": "npm --prefix backend run docs:verify",
+    "test:api-e2e": "npm --prefix backend run test:api-e2e"
+  }
+}
